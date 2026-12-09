@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { fetchFromGov, getPrices, loadSeed, matchesCrop, saveToDb } from "@/lib/prices";
 import { connectDB } from "@/lib/db";
 import PriceRecord from "@/models/PriceRecord";
@@ -31,8 +31,8 @@ async function loadOverviewFromDb(state) {
       const escaped = String(state).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       query.state = new RegExp(`^${escaped}$`, "i");
     }
-    const docs = await PriceRecord.find(query).sort({ date: -1 }).limit(350).lean();
-    return docs
+    const docs = await PriceRecord.find(query).sort({ date: -1 }).limit(500).lean();
+    const valid = docs
       .map((doc) => ({
         crop: doc.crop,
         state: doc.state,
@@ -44,6 +44,9 @@ async function loadOverviewFromDb(state) {
         modalPrice: doc.modalPrice,
       }))
       .filter((r) => r.modalPrice >= 50 && r.minPrice >= 50 && r.maxPrice >= r.modalPrice);
+
+    const latestDate = getLatestDate(valid);
+    return latestDate ? valid.filter((r) => r.date === latestDate) : [];
   } catch {
     return [];
   }
@@ -179,7 +182,12 @@ export async function GET(request) {
     }
 
     if (poolRecords.length > 0) {
-      saveToDb(poolRecords.slice(0, 300)).catch(() => {});
+      const toPersist = poolRecords.slice(0, 600);
+      try {
+        after(() => saveToDb(toPersist).catch(() => {}));
+      } catch {
+        void saveToDb(toPersist).catch(() => {});
+      }
     } else {
       // 2. Fallback to cached MongoDB records
       const dbRecords = await loadOverviewFromDb(state);

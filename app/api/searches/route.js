@@ -66,8 +66,17 @@ export async function POST(request) {
     const soilType = typeof body?.soilType === "string" ? body.soilType.trim() : "";
     const season = typeof body?.season === "string" ? body.season.trim() : "";
     const landAcres = Number(body?.landAcres);
-    const insights =
-      body?.insights && typeof body.insights === "object" ? body.insights : null;
+    let insights = null;
+    if (body?.insights && typeof body.insights === "object" && !Array.isArray(body.insights)) {
+      try {
+        const serialized = JSON.stringify(body.insights);
+        if (serialized.length <= 16384) {
+          insights = JSON.parse(serialized);
+        }
+      } catch {
+        insights = null;
+      }
+    }
 
     if (
       !state ||
@@ -76,12 +85,13 @@ export async function POST(request) {
       !soilType ||
       !season ||
       !Number.isFinite(landAcres) ||
-      landAcres < 0.1
+      landAcres < 0.1 ||
+      landAcres > 10000
     ) {
       return NextResponse.json(
         {
           error:
-            "All farm details (state, district, crop, soilType, season, landAcres >= 0.1) are required.",
+            "All farm details (state, district, crop, soilType, season, landAcres 0.1-10000) are required.",
         },
         { status: 400 }
       );

@@ -29,12 +29,14 @@ const COST_SLICE_META = {
   other: { color: "#ACCFB6", labelKey: "planner.costOther" },
 };
 
-function formatCompactInr(val) {
+function formatCompactInr(val, lang = "en") {
   const num = Number(val) || 0;
   const abs = Math.abs(num);
   const sign = num < 0 ? "-" : "";
-  if (abs >= 100000) return `${sign}₹${(abs / 100000).toFixed(1)}L`;
-  if (abs >= 1000) return `${sign}₹${Math.round(abs / 1000)}k`;
+  const lakhSuffix = lang === "hi" ? "ला." : lang === "pa" ? "ਲ." : "L";
+  const kSuffix = lang === "hi" ? "ह." : lang === "pa" ? "ਹ." : "k";
+  if (abs >= 100000) return `${sign}₹${(abs / 100000).toFixed(1)}${lakhSuffix}`;
+  if (abs >= 1000) return `${sign}₹${Math.round(abs / 1000)}${kSuffix}`;
   return `${sign}₹${Math.round(abs)}`;
 }
 
@@ -117,7 +119,7 @@ function getScenarioChartShortLabel(scenario, t, formatMonth) {
 }
 
 export function ScenarioProfitChart({ scenarios = [] }) {
-  const { t, formatMonth } = useTranslation();
+  const { t, formatMonth, lang } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
   const [chartReady, setChartReady] = useState(false);
 
@@ -158,7 +160,7 @@ export function ScenarioProfitChart({ scenarios = [] }) {
             interval={0}
           />
           <YAxis
-            tickFormatter={formatCompactInr}
+            tickFormatter={(v) => formatCompactInr(v, lang)}
             tick={{ fontSize: 11, fill: "#424843" }}
             tickLine={false}
             axisLine={false}
@@ -190,7 +192,7 @@ export function ScenarioProfitChart({ scenarios = [] }) {
 }
 
 export function CostBreakdownDonutChart({ costsPerAcre = {}, landAcres = 1, totalCost = 0 }) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
   const [chartReady, setChartReady] = useState(false);
 
@@ -256,7 +258,7 @@ export function CostBreakdownDonutChart({ costsPerAcre = {}, landAcres = 1, tota
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-2">
           <span className="font-mono text-mono-md text-forest-green tabular-nums">
-            {formatCompactInr(totalCost)}
+            {formatCompactInr(totalCost, lang)}
           </span>
         </div>
       </div>

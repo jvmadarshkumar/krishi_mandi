@@ -154,19 +154,22 @@ export default function PlannerPage() {
         if (searchesRes?.ok && !hydratedSavedFarmRef.current) {
           const searchesJson = await searchesRes.json();
           const latest = Array.isArray(searchesJson?.searches) ? searchesJson.searches[0] : null;
-          if (latest) {
+          if (latest && locations[latest.state]) {
             hydratedSavedFarmRef.current = true;
             const meta = getCropMeta(latest.crop);
+            const validDistrict = locations[latest.state].includes(latest.district)
+              ? latest.district
+              : locations[latest.state][0];
             setCrop(meta.crop);
             setStateName(latest.state);
-            setDistrict(latest.district);
+            setDistrict(validDistrict);
             setLandAcres(String(latest.landAcres));
             setYieldPerAcre(String(meta.yieldPerAcre));
             setCostsPerAcre(buildDefaultCostBreakdown(meta.costPerAcre));
             setMspPrice(getInitialCropMsp(meta.crop));
             setFarm({
               state: latest.state,
-              district: latest.district,
+              district: validDistrict,
               crop: meta.crop,
               soilType: latest.soilType,
               season: latest.season,
@@ -485,6 +488,7 @@ export default function PlannerPage() {
       inp.customPrice !== null && inp.customPrice !== undefined ? String(inp.customPrice) : ""
     );
     setWhatIfPercent(Number(inp.whatIfPercent ?? 0));
+    setIsLoadingMarket(true);
     setPlanSavedFlag(false);
     setSaveFeedbackKey("");
   };
@@ -661,6 +665,7 @@ export default function PlannerPage() {
                 type="number"
                 step="any"
                 min="0.1"
+                max="10000"
                 label={t("planner.landLabel")}
                 value={landAcres}
                 onChange={(e) => {
@@ -675,6 +680,7 @@ export default function PlannerPage() {
                 type="number"
                 step="any"
                 min="0.1"
+                max="5000"
                 label={t("planner.yieldLabel")}
                 value={yieldPerAcre}
                 onChange={(e) => {

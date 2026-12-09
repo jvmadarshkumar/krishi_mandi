@@ -39,7 +39,7 @@ function formatDelta(value) {
 }
 
 export default function DashboardPage() {
-  const { farm, setFarm, setHasSavedFarm } = useFarm();
+  const { farm, setFarm, hasSavedFarm, setHasSavedFarm } = useFarm();
   const { t, tCrop, tSeason, tSoil, tState, formatDate } = useTranslation();
 
   // Form inputs (initialized from shared FarmContext with English internal IDs)
@@ -61,10 +61,11 @@ export default function DashboardPage() {
   const [priceErrorKey, setPriceErrorKey] = useState("");
   const priceReqIdRef = useRef(0);
 
-  // Recent searches states
+  // Recent searches & live weather states
   const [recentSearches, setRecentSearches] = useState([]);
   const [isLoadingSearches, setIsLoadingSearches] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [weather, setWeather] = useState(null);
 
   const districtOptions = locations[formState] || [];
   const stateSelectOptions = STATE_OPTIONS.map((s) => ({ value: s, label: tState(s) }));
@@ -147,6 +148,27 @@ export default function DashboardPage() {
           const savedList = Array.isArray(searchData?.searches) ? searchData.searches : [];
           setRecentSearches(savedList);
           if (savedList.length > 0) {
+            const latest = savedList[0];
+            if (!hasSavedFarm && latest?.state && locations[latest.state]) {
+              const validDistrict = locations[latest.state].includes(latest.district)
+                ? latest.district
+                : locations[latest.state][0];
+              const restored = {
+                state: latest.state,
+                district: validDistrict,
+                crop: latest.crop || "Wheat",
+                soilType: latest.soilType || "Alluvial",
+                season: latest.season || "Rabi",
+                landAcres: String(latest.landAcres || "1"),
+              };
+              setFormState(restored.state);
+              setFormDistrict(restored.district);
+              setFormCrop(restored.crop);
+              setFormSoil(restored.soilType);
+              setFormSeason(restored.season);
+              setFormAcres(restored.landAcres);
+              setFarm(restored);
+            }
             setHasSavedFarm(true);
           }
         }
@@ -163,7 +185,34 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [setHasSavedFarm]);
+  }, [hasSavedFarm, setFarm, setHasSavedFarm]);
+
+  // Fetch live Open-Meteo weather for the selected state & district
+  useEffect(() => {
+    let active = true;
+    async function fetchWeather() {
+      try {
+        const qs = new URLSearchParams({
+          state: farm.state,
+          district: farm.district,
+        }).toString();
+        const res = await fetch(`/api/weather?${qs}`, { cache: "no-store" });
+        if (!active || !res.ok) return;
+        const json = await res.json();
+        if (active && json?.available) {
+          setWeather(json);
+        } else if (active) {
+          setWeather(null);
+        }
+      } catch {
+        if (active) setWeather(null);
+      }
+    }
+    fetchWeather();
+    return () => {
+      active = false;
+    };
+  }, [farm.state, farm.district]);
 
   // Fetch current prices and nearby markets whenever active farm selection changes
   useEffect(() => {
@@ -299,10 +348,14 @@ export default function DashboardPage() {
             </span>
             <div className="min-w-0">
               <p className="font-mono text-mono-md text-on-forest-green tabular-nums">
-                {t("dashboard.weatherTitle")}
+                {weather
+                  ? `${weather.tempC}°C • ${weather.condition}`
+                  : t("dashboard.weatherTitle")}
               </p>
               <p className="font-label text-label-sm text-dark-on-surface-variant">
-                {t("dashboard.weatherMeta", { district: farm.district })}
+                {weather
+                  ? `${farm.district} • Humidity ${weather.humidity}%`
+                  : t("dashboard.weatherMeta", { district: farm.district })}
               </p>
             </div>
           </div>
@@ -376,8 +429,8 @@ export default function DashboardPage() {
               <InputField
                 id="input-acres"
                 type="number"
-                min="0.5"
-                step="0.5"
+                min="0.1"
+                step="0.1"
                 label={t("dashboard.acresLabel")}
                 value={formAcres}
                 onChange={(e) => setFormAcres(e.target.value)}
@@ -414,10 +467,18 @@ export default function DashboardPage() {
           <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
             <div className="flex flex-wrap items-center gap-gutter-sm min-w-0">
               <span className="font-title text-title-md text-forest-green">
-                {getCropEmoji(farm.crop)} {localizedFarmCrop} • {farm.district}, {localizedFarmState}
+                {getCropEmoji(farm.crop)} {localizedFarmCrop} •{" "}
+                {currentData?.usedStateFallback && currentData?.district
+                  ? `${currentData.district} (${localizedFarmState})`
+                  : `${farm.district}, ${localizedFarmState}`}
               </span>
               {!isLoadingPrices && currentData?.found && (
                 <DataSourceBadge source={source} />
+              )}
+              {!isLoadingPrices && currentData?.usedStateFallback && (
+                <Badge variant="outline" className="text-light-on-surface-variant">
+                  {t("dashboard.stateAvgTag")}
+                </Badge>
               )}
             </div>
             <Link

@@ -50,9 +50,17 @@ export async function proxy(request) {
     }
   }
 
-  // 2. Admin UI route strictly requires valid token with role "admin" -> redirect /dashboard
+  // 2. Admin UI route strictly requires valid token with role "admin"
   if (isAdminPageRoute) {
-    if (!isAuthenticated || session.role !== "admin") {
+    if (!isAuthenticated) {
+      const authUrl = new URL("/auth", request.url);
+      const response = NextResponse.redirect(authUrl);
+      if (token) {
+        response.cookies.delete(AUTH_COOKIE_NAME);
+      }
+      return response;
+    }
+    if (session.role !== "admin") {
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }
   }

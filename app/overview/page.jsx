@@ -418,7 +418,7 @@ export default function OverviewPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
             {visibleCrops.map((card) => (
-              <div key={`${card.key}-${card.market}`} className="flex">
+              <div key={`${card.key}-${card.market}-${card.district}`} className="flex">
                 <PriceCard
                   title={`${getCropEmoji(card.cropKey || card.rawCrop)} ${tCrop(
                     card.cropKey || card.rawCrop
@@ -578,7 +578,7 @@ export default function OverviewPage() {
             <div className="flex flex-col gap-gutter-md">
               {strategies.length > 0 ? (
                 strategies.map((item, idx) => (
-                  <div key={`${item.key}-${item.market}`} className="glass-panel rounded-xl p-gutter-md">
+                  <div key={`${item.key}-${item.market}-${item.district}`} className="glass-panel rounded-xl p-gutter-md">
                     <p
                       className={`font-title text-title-md ${
                         idx === 0 ? "text-harvest-gold" : "text-dark-secondary"
@@ -646,7 +646,11 @@ export default function OverviewPage() {
               {liveMandis.map((mandi) => (
                 <Link
                   key={`${mandi.market}-${mandi.district}`}
-                  href="/trends"
+                  href={`/trends?${new URLSearchParams({
+                    crop: mandi.topCrop || "Wheat",
+                    state: mandi.state || "Punjab",
+                    district: mandi.district || "",
+                  }).toString()}`}
                   className="flex w-full"
                 >
                   <Card variant="interactive" className="w-full justify-between gap-gutter-sm">

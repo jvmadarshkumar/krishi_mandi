@@ -282,7 +282,8 @@
     "quickSwitch": "ਤੁਰੰਤ ਬਦਲੋ",
     "recentSearches": "ਪਿਛਲੀਆਂ ਖੋਜਾਂ",
     "noSavedSearches": "ਅਜੇ ਕੋਈ ਖੋਜ ਸੇਵ ਨਹੀਂ ਹੈ। ਆਪਣੀ ਪਹਿਲੀ ਜਾਣਕਾਰੀ ਸਬਮਿਟ ਕਰਕੇ ਸੇਵ ਕਰੋ।",
-    "recentMeta": "{season} • {soil} • {acres} ਏਕੜ"
+    "recentMeta": "{season} • {soil} • {acres} ਏਕੜ",
+    "stateAvgTag": "ਰਾਜ ਦੀ ਮੰਡੀ ਤੋਂ ਭਾਅ"
   },
   "trends": {
     "eyebrow": "ਮੰਡੀ ਭਾਅ ਵਿਸ਼ਲੇਸ਼ਣ",

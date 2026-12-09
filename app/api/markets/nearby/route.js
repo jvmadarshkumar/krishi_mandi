@@ -26,11 +26,12 @@ export async function GET(request) {
       );
     }
 
-    // Load all state-level records so we can list same-district + other-district markets
+    // Load recent state-level records so we can list same-district + other-district markets
     const { data, source } = await getPrices({
       crop,
       state,
       district,
+      days: 30,
       preferDistrict: false,
     });
 
@@ -41,12 +42,13 @@ export async function GET(request) {
       );
     }
 
-    // Keep the most recent date per market
+    // Keep the most recent date per market + district
     const latestByMarket = new Map();
     for (const rec of data) {
-      const existing = latestByMarket.get(rec.market);
+      const mKey = `${String(rec.market || "").toLowerCase()}__${String(rec.district || "").toLowerCase()}`;
+      const existing = latestByMarket.get(mKey);
       if (!existing || rec.date > existing.date) {
-        latestByMarket.set(rec.market, rec);
+        latestByMarket.set(mKey, rec);
       }
     }
 

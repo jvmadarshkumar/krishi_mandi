@@ -45,6 +45,8 @@ function WheatStalk({ stalk }) {
     return { tubeGeo: geo, headPos: end, headRot: euler };
   }, [stalk]);
 
+  useEffect(() => () => tubeGeo.dispose(), [tubeGeo]);
+
   // Grain kernel transforms & harvest-gold shade variations for instancedMesh
   const grainTransforms = useMemo(() => {
     const rows = 10;

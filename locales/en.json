@@ -282,7 +282,8 @@
     "quickSwitch": "Quick Switch",
     "recentSearches": "Recent searches",
     "noSavedSearches": "No saved searches yet. Submit your farm details to save your first lookup.",
-    "recentMeta": "{season} • {soil} • {acres} acres"
+    "recentMeta": "{season} • {soil} • {acres} acres",
+    "stateAvgTag": "Statewide mandi fallback"
   },
   "trends": {
     "eyebrow": "Mandi Price Analytics",

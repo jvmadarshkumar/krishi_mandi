@@ -541,11 +541,11 @@ export default function AuthPage() {
 
           <p className="font-label text-label-sm text-light-on-surface-variant text-center pt-gutter-xs">
             {t("auth.legalPrefix")}
-            <Link href="#terms" className="text-forest-green underline">
+            <Link href="/terms" className="text-forest-green underline">
               {t("auth.termsLink")}
             </Link>
             {t("auth.legalAnd")}
-            <Link href="#privacy" className="text-forest-green underline">
+            <Link href="/privacy" className="text-forest-green underline">
               {t("auth.privacyLink")}
             </Link>
             {t("auth.legalSuffix")}

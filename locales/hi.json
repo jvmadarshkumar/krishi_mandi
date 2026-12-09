@@ -282,7 +282,8 @@
     "quickSwitch": "तुरंत बदलें",
     "recentSearches": "पिछली खोजें",
     "noSavedSearches": "अभी कोई खोज सेव नहीं है। अपनी पहली जानकारी ऊपर भरकर सबमिट करें।",
-    "recentMeta": "{season} • {soil} • {acres} एकड़"
+    "recentMeta": "{season} • {soil} • {acres} एकड़",
+    "stateAvgTag": "राज्य की मंडी से भाव"
   },
   "trends": {
     "eyebrow": "मंडी भाव विश्लेषण",

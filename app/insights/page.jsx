@@ -73,6 +73,9 @@ export default function InsightsPage() {
       }
     }
 
+    setIsLoadingCrops(true);
+    setIsLoadingSelling(true);
+
     let resolvedCrops = null;
     let resolvedSelling = null;
     const maybeCache = () => {

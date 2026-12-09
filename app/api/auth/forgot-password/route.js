@@ -58,7 +58,9 @@ export async function POST(request) {
 
     // Send reset OTP to active accounts (both credentials and Google-only users)
     if (user && !user.isBlocked) {
-      const { otp } = await createAndStoreOtp(user.email, "reset-password");
+      const { otp } = await createAndStoreOtp(user.email, "reset-password", {
+        recordRateLimit: false,
+      });
       const emailResult = await sendOtpEmail(
         user.email,
         user.name,
@@ -70,6 +72,7 @@ export async function POST(request) {
         await Otp.deleteMany({ email: user.email, purpose: "reset-password" });
         return NextResponse.json({ error: emailResult.error }, { status: 502 });
       }
+      await recordOtpRequest(user.email);
     } else {
       // Log request uniformly when missing/blocked to prevent account enumeration
       await recordOtpRequest(email);

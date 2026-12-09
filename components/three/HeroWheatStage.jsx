@@ -1,10 +1,32 @@
 "use client";
 
-import { useRef, useSyncExternalStore } from "react";
+import { Component, useRef, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { useInView, useReducedMotion } from "framer-motion";
 import { useTranslation } from "@/components/LanguageProvider";
 import { HeroStageFallback } from "@/components/three/HeroStageFallback";
+
+class Hero3DErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    // Gracefully fall back to static hero visual if WebGL/CDN fails
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
+}
 
 const HeroGlobeScene = dynamic(() => import("./HeroGlobeScene"), {
   ssr: false,
@@ -54,14 +76,16 @@ export function HeroWheatStage() {
       <div className="gold-glow absolute inset-0 pointer-events-none" />
 
       {showInteractive3D ? (
-        <div className="w-full h-full relative z-10">
-          <HeroGlobeScene isInView={isInView} />
-          <div className="pointer-events-none absolute bottom-3 inset-x-3 flex justify-center">
-            <span className="px-3 py-1 rounded-full bg-dark-surface-container-low/85 border border-harvest-gold/30 font-label text-label-sm text-harvest-gold text-center max-w-full leading-snug">
-              {t("common.freshFromFieldCaption")}
-            </span>
+        <Hero3DErrorBoundary fallback={<HeroStageFallback />}>
+          <div className="w-full h-full relative z-10">
+            <HeroGlobeScene isInView={isInView} />
+            <div className="pointer-events-none absolute bottom-3 inset-x-3 flex justify-center">
+              <span className="px-3 py-1 rounded-full bg-dark-surface-container-low/85 border border-harvest-gold/30 font-label text-label-sm text-harvest-gold text-center max-w-full leading-snug">
+                {t("common.freshFromFieldCaption")}
+              </span>
+            </div>
           </div>
-        </div>
+        </Hero3DErrorBoundary>
       ) : (
         <HeroStageFallback />
       )}

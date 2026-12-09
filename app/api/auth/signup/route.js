@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
-import { checkOtpRateLimit, createAndStoreOtp } from "@/lib/otp";
+import { checkOtpRateLimit, createAndStoreOtp, recordOtpRequest } from "@/lib/otp";
 import { sendOtpEmail } from "@/lib/mailer";
 import Otp from "@/models/Otp";
 import User from "@/models/User";
@@ -94,13 +94,16 @@ export async function POST(request) {
     }
 
     // 5. Store hashed 6-digit OTP & send email (no login cookie until OTP verification)
-    const { otp } = await createAndStoreOtp(targetUser.email, "verify-email");
+    const { otp } = await createAndStoreOtp(targetUser.email, "verify-email", {
+      recordRateLimit: false,
+    });
     const emailResult = await sendOtpEmail(targetUser.email, targetUser.name, otp);
 
     if (!emailResult.sent && process.env.NODE_ENV === "production") {
       await Otp.deleteMany({ email: targetUser.email, purpose: "verify-email" });
       return NextResponse.json({ error: emailResult.error }, { status: 502 });
     }
+    await recordOtpRequest(targetUser.email);
 
     return NextResponse.json(
       {

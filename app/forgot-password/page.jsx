@@ -146,7 +146,7 @@ function ForgotPasswordInner() {
     if (cleanDigits.length >= 3 || (cleanDigits.length > 1 && !digits[index])) {
       const next = [...digits];
       for (let offset = 0; offset < 6 && index + offset < 6; offset += 1) {
-        next[index + offset] = cleanDigits[offset];
+        next[index + offset] = cleanDigits[offset] || next[index + offset];
       }
       setDigits(next);
       const focusIdx = Math.min(5, index + cleanDigits.length - 1);
@@ -421,13 +421,15 @@ function ForgotPasswordInner() {
                   type="submit"
                   variant="harvest"
                   size="pill"
-                  disabled={isSending || isGoogleLoading}
+                  disabled={isSending || isGoogleLoading || cooldownSeconds > 0}
                 >
                   {isSending ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                       <span>{t("forgotPassword.sendingCodeBtn")}</span>
                     </>
+                  ) : cooldownSeconds > 0 ? (
+                    <span>{t("forgotPassword.resendCountdown", { seconds: cooldownSeconds })}</span>
                   ) : (
                     <>
                       <span>{t("forgotPassword.sendCodeBtn")}</span>

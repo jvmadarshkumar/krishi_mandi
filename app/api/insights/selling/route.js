@@ -13,7 +13,16 @@ import {
 } from "@/lib/i18n";
 
 const SELLING_CACHE_TTL_MS = 3 * 60 * 1000;
+const SELLING_CACHE_MAX_ENTRIES = 200;
 const sellingResponseCache = new Map();
+
+function setBoundedSellingCache(key, value) {
+  if (sellingResponseCache.size >= SELLING_CACHE_MAX_ENTRIES) {
+    const oldestKey = sellingResponseCache.keys().next().value;
+    if (oldestKey !== undefined) sellingResponseCache.delete(oldestKey);
+  }
+  sellingResponseCache.set(key, value);
+}
 
 function aggregateDailySeries(records) {
   const byDate = new Map();
@@ -219,7 +228,7 @@ export async function POST(request) {
       aiGenerated: Boolean(aiText),
       disclaimer: translate(lang, "common.disclaimer"),
     };
-    sellingResponseCache.set(cacheKey, { timestamp: Date.now(), body: responseBody });
+    setBoundedSellingCache(cacheKey, { timestamp: Date.now(), body: responseBody });
 
     return NextResponse.json(responseBody, { status: 200 });
   } catch (error) {

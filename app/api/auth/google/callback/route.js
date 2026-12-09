@@ -87,9 +87,12 @@ export async function GET(request) {
         return redirectAuthError(baseUrl, "blocked");
       }
 
-      // If credentials user had not verified email yet, Google proves ownership
+      // If credentials user had not verified email yet, clear unverified password hash so
+      // an attacker cannot pre-hijack the account before Google ownership is proven
       if (!user.emailVerified) {
         user.emailVerified = true;
+        user.passwordHash = undefined;
+        user.authProvider = "google";
       }
 
       // Keep original authProvider ("credentials" stays "credentials") while marking Google linked

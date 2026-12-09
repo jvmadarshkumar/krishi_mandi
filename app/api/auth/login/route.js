@@ -9,7 +9,7 @@ import {
   signAuthToken,
   verifyPassword,
 } from "@/lib/auth";
-import { checkOtpRateLimit, createAndStoreOtp } from "@/lib/otp";
+import { checkOtpRateLimit, createAndStoreOtp, recordOtpRequest } from "@/lib/otp";
 import { sendOtpEmail } from "@/lib/mailer";
 import Otp from "@/models/Otp";
 import User from "@/models/User";
@@ -79,13 +79,16 @@ export async function POST(request) {
         );
       }
 
-      const { otp } = await createAndStoreOtp(user.email, "verify-email");
+      const { otp } = await createAndStoreOtp(user.email, "verify-email", {
+        recordRateLimit: false,
+      });
       const emailResult = await sendOtpEmail(user.email, user.name, otp);
 
       if (!emailResult.sent && process.env.NODE_ENV === "production") {
         await Otp.deleteMany({ email: user.email, purpose: "verify-email" });
         return NextResponse.json({ error: emailResult.error }, { status: 502 });
       }
+      await recordOtpRequest(user.email);
 
       return NextResponse.json(
         {

@@ -56,13 +56,16 @@ export async function POST(request) {
     const user = await User.findOne({ email });
 
     if (user && !user.emailVerified && !user.isBlocked) {
-      const { otp } = await createAndStoreOtp(user.email, "verify-email");
+      const { otp } = await createAndStoreOtp(user.email, "verify-email", {
+        recordRateLimit: false,
+      });
       const emailResult = await sendOtpEmail(user.email, user.name, otp);
 
       if (!emailResult.sent && process.env.NODE_ENV === "production") {
         await Otp.deleteMany({ email: user.email, purpose: "verify-email" });
         return NextResponse.json({ error: emailResult.error }, { status: 502 });
       }
+      await recordOtpRequest(user.email);
     } else {
       // Log rate-limit check even for non-existent / verified emails to preserve anti-enumeration
       await recordOtpRequest(email);

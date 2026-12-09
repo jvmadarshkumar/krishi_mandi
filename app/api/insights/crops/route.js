@@ -7,7 +7,16 @@ import { generateBatchCropReasons } from "@/lib/ai";
 import { normalizeLang, tSeason, tSoil, translate } from "@/lib/i18n";
 
 const CROPS_CACHE_TTL_MS = 3 * 60 * 1000;
+const CROPS_CACHE_MAX_ENTRIES = 200;
 const cropsResponseCache = new Map();
+
+function setBoundedCropsCache(key, value) {
+  if (cropsResponseCache.size >= CROPS_CACHE_MAX_ENTRIES) {
+    const oldestKey = cropsResponseCache.keys().next().value;
+    if (oldestKey !== undefined) cropsResponseCache.delete(oldestKey);
+  }
+  cropsResponseCache.set(key, value);
+}
 
 function aggregateDailySeries(records) {
   const byDate = new Map();
@@ -97,12 +106,9 @@ export async function POST(request) {
       candidates = seasonOnly.length > 0 ? seasonOnly : soilOnly.length > 0 ? soilOnly : cropsCatalog;
     }
 
-    // Limit candidate price lookups to at most 6 crops for fast response times
-    const shortlisted = candidates.slice(0, 6);
-
-    // 2. Fetch current modal price & recent trend for each candidate in parallel
+    // Evaluate all matching candidates before ranking so high-profit crops are never skipped
     const evaluated = await Promise.all(
-      shortlisted.map(async (item) => {
+      candidates.map(async (item) => {
         const { data, source } = await getPrices({
           crop: item.crop,
           state,
@@ -192,7 +198,7 @@ export async function POST(request) {
       note,
       disclaimer: translate(lang, "common.disclaimer"),
     };
-    cropsResponseCache.set(cacheKey, { timestamp: Date.now(), body: responseBody });
+    setBoundedCropsCache(cacheKey, { timestamp: Date.now(), body: responseBody });
 
     return NextResponse.json(responseBody, { status: 200 });
   } catch (error) {

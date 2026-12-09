@@ -12,8 +12,26 @@ import { getCropEmoji, useFarm } from "@/components/providers/FarmContext";
 import { useTranslation } from "@/components/LanguageProvider";
 
 export default function TrendsPage() {
-  const { farm } = useFarm();
+  const { farm, setFarm, setHasSavedFarm } = useFarm();
   const { t, tCrop, tState } = useTranslation();
+
+  // Apply mandi link query params (?crop=&state=&district=) when arriving from /overview
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const qCrop = params.get("crop")?.trim();
+    const qState = params.get("state")?.trim();
+    const qDistrict = params.get("district")?.trim();
+    if (qCrop || qState || qDistrict) {
+      setFarm((prev) => ({
+        ...prev,
+        ...(qCrop ? { crop: qCrop } : {}),
+        ...(qState ? { state: qState } : {}),
+        ...(qDistrict ? { district: qDistrict } : {}),
+      }));
+      setHasSavedFarm(true);
+    }
+  }, [setFarm, setHasSavedFarm]);
 
   const [days, setDays] = useState(30);
   const [historyData, setHistoryData] = useState({ found: true, series: [], stats: null });
@@ -32,6 +50,7 @@ export default function TrendsPage() {
     let active = true;
 
     async function fetchHistory() {
+      setIsLoadingHistory(true);
       setHistoryErrorKey("");
       try {
         const qs = new URLSearchParams({
@@ -78,6 +97,7 @@ export default function TrendsPage() {
     let active = true;
 
     async function fetchMarketsAndForecast() {
+      setIsLoadingMarkets(true);
       setMarketsErrorKey("");
       try {
         const qs = new URLSearchParams({
@@ -95,6 +115,7 @@ export default function TrendsPage() {
               crop: farm.crop,
               state: farm.state,
               district: farm.district,
+              includeAi: false,
             }),
           }),
         ]);

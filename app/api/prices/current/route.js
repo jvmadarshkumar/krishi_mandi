@@ -99,6 +99,13 @@ export async function GET(request) {
       maxChangePercent = pctChange(maxPrice, prevMax);
     }
 
+    const usedStateFallback = Boolean(
+      district &&
+        !latestRecords.some(
+          (r) => String(r.district || "").trim().toLowerCase() === district.toLowerCase()
+        )
+    );
+
     return NextResponse.json(
       {
         found: true,
@@ -106,6 +113,8 @@ export async function GET(request) {
         crop,
         state,
         district: latestRecords[0]?.district || district,
+        requestedDistrict: district,
+        usedStateFallback,
         date: latestDate,
         minPrice,
         maxPrice,
