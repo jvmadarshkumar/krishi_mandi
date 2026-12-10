@@ -1,9 +1,11 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import {
   AUTH_COOKIE_NAME,
   formatSafeUser,
   getAuthCookieOptions,
+  hashPassword,
   recordLoginLog,
   resolveVerifiedRole,
   signAuthToken,
@@ -39,10 +41,30 @@ export async function POST(request) {
     }
 
     await connectDB();
-    const user = await User.findOne({ email });
+    let user = await User.findOne({ email });
 
     if (!user) {
-      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+      const seedEmail = (process.env.ADMIN_SEED_EMAIL || "").trim().toLowerCase();
+      const seedPassword = process.env.ADMIN_SEED_PASSWORD || "";
+      const passwordMatchesSeed =
+        seedPassword.length >= 6 &&
+        password.length === seedPassword.length &&
+        crypto.timingSafeEqual(Buffer.from(password), Buffer.from(seedPassword));
+
+      if (seedEmail && email === seedEmail && passwordMatchesSeed) {
+        user = await User.create({
+          name: (process.env.ADMIN_SEED_NAME || "Admin").trim(),
+          email: seedEmail,
+          passwordHash: await hashPassword(seedPassword),
+          emailVerified: true,
+          authProvider: "credentials",
+          role: "admin",
+          isBlocked: false,
+          loginCount: 0,
+        });
+      } else {
+        return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+      }
     }
 
     // Accounts created via Google have no passwordHash set

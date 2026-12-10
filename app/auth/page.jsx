@@ -119,9 +119,9 @@ export default function AuthPage() {
         return;
       }
 
-      // Notify Navbar and navigate to the protected dashboard
+      // Notify Navbar and navigate to admin portal or farmer dashboard
       window.dispatchEvent(new Event("krishi-auth-changed"));
-      router.push("/dashboard");
+      router.push(data?.user?.role === "admin" ? "/admin" : "/dashboard");
       router.refresh();
     } catch {
       setErrorMessage(t("errors.authLoginNetwork"));

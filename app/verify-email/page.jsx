@@ -115,11 +115,11 @@ function VerifyEmailInner() {
         return;
       }
 
-      // Success animation then navigate cleanly to dashboard
+      // Success animation then navigate cleanly to admin portal or dashboard
       setIsVerified(true);
       window.dispatchEvent(new Event("krishi-auth-changed"));
       redirectTimerRef.current = setTimeout(() => {
-        router.push("/dashboard");
+        router.push(data?.user?.role === "admin" ? "/admin" : "/dashboard");
         router.refresh();
       }, prefersReducedMotion ? 250 : 1100);
     } catch {
