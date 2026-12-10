@@ -3,6 +3,8 @@ import { jwtVerify } from "jose";
 
 const AUTH_COOKIE_NAME = "krishi_mandi_token";
 const PROTECTED_PREFIXES = ["/dashboard", "/trends", "/insights", "/planner"];
+// Public routes explicitly NOT protected by proxy (guests and signed-in users may access freely)
+const PUBLIC_ROUTES = ["/", "/overview", "/contact", "/api/contact", "/auth", "/verify-email", "/forgot-password"];
 
 /**
  * Verify a JWT string using `jose` and return `{ valid, role, userId }`
@@ -33,6 +35,13 @@ async function readTokenSession(token) {
  */
 export async function proxy(request) {
   const { pathname } = request.nextUrl;
+  const isExplicitPublicRoute = PUBLIC_ROUTES.some(
+    (route) => pathname === route || pathname === `${route}/`
+  );
+  if (isExplicitPublicRoute) {
+    return NextResponse.next();
+  }
+
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   const session = await readTokenSession(token);
   const isAuthenticated = session.valid;

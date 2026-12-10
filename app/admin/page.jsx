@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Download,
   Eye,
+  Inbox,
   Loader2,
   RefreshCw,
   Search as SearchIcon,
@@ -31,6 +32,7 @@ import {
   AdminProviderDonutChart,
   AdminSignupsLineChart,
 } from "@/components/admin/AdminCharts";
+import { AdminMessagesTab } from "@/components/admin/AdminMessagesTab";
 import { useTranslation } from "@/components/LanguageProvider";
 
 function methodBadgeVariant(method) {
@@ -50,9 +52,11 @@ export default function AdminPage() {
   const prefersReducedMotion = useReducedMotion();
   const { t, tCrop, tState, tRecommendation, formatDate } = useTranslation();
 
-  // Active tab: "overview" | "farmers" | "logins"
+  // Active tab: "overview" | "farmers" | "logins" | "messages"
   const [activeTab, setActiveTab] = useState("overview");
   const [currentAdminId, setCurrentAdminId] = useState("");
+  const [newMessagesCount, setNewMessagesCount] = useState(0);
+  const [messagesRefreshSignal, setMessagesRefreshSignal] = useState(0);
 
   // Overview states
   const [statsData, setStatsData] = useState(null);
@@ -126,6 +130,10 @@ export default function AdminPage() {
           return;
         }
         setCurrentAdminId(json.user.id || "");
+        const tabParam = new URLSearchParams(window.location.search).get("tab");
+        if (tabParam && ["overview", "farmers", "logins", "messages"].includes(tabParam)) {
+          setActiveTab(tabParam);
+        }
       } catch {
         if (active) router.replace("/dashboard");
       }
@@ -158,6 +166,7 @@ export default function AdminPage() {
       const loginsJson = await loginsRes.json();
       setOverviewError(false);
       setStatsData(statsJson);
+      setNewMessagesCount(Number(statsJson?.stats?.newMessagesCount || 0));
       setRecent5Logins(Array.isArray(loginsJson?.logs) ? loginsJson.logs : []);
     } catch {
       setOverviewError(true);
@@ -407,10 +416,40 @@ export default function AdminPage() {
     setUsersError(false);
     setIsLoadingLogins(true);
     setLoginsError(false);
+    setMessagesRefreshSignal((n) => n + 1);
     fetchOverview();
     fetchUsers();
     fetchLogins();
   };
+
+  const handleTabSelect = (tabId) => {
+    setActiveTab(tabId);
+    if (tabId === "messages") {
+      setMessagesRefreshSignal((n) => n + 1);
+    } else if (tabId === "overview") {
+      fetchOverview();
+    }
+  };
+
+  const handleSessionExpired = useCallback(() => {
+    router.replace("/dashboard");
+  }, [router]);
+
+  const handleNewMessagesCountChange = useCallback((count) => {
+    const safeCount = Math.max(0, Number(count || 0));
+    setNewMessagesCount(safeCount);
+    setStatsData((prev) =>
+      prev?.stats
+        ? {
+            ...prev,
+            stats: {
+              ...prev.stats,
+              newMessagesCount: safeCount,
+            },
+          }
+        : prev
+    );
+  }, []);
 
   const stats = statsData?.stats || {
     totalUsers: 0,
@@ -423,6 +462,8 @@ export default function AdminPage() {
     loginsToday: 0,
     totalSearches: 0,
     totalPlans: 0,
+    newMessagesCount: 0,
+    totalMessagesCount: 0,
   };
 
   return (
@@ -472,6 +513,7 @@ export default function AdminPage() {
               { id: "overview", labelKey: "admin.tabOverview", icon: Activity },
               { id: "farmers", labelKey: "admin.tabFarmers", icon: Users },
               { id: "logins", labelKey: "admin.tabLogins", icon: ShieldCheck },
+              { id: "messages", labelKey: "admin.tabMessages", icon: Inbox, badgeCount: newMessagesCount },
             ].map((tab) => {
               const Icon = tab.icon;
               const isSelected = activeTab === tab.id;
@@ -481,7 +523,7 @@ export default function AdminPage() {
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => handleTabSelect(tab.id)}
                   className={`inline-flex items-center gap-1.5 px-gutter-md py-2 rounded-xl font-label text-label-sm sm:text-label-lg transition-colors duration-state-change ${
                     isSelected
                       ? "bg-harvest-gold text-on-harvest-gold shadow-sm"
@@ -490,6 +532,17 @@ export default function AdminPage() {
                 >
                   <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{t(tab.labelKey)}</span>
+                  {typeof tab.badgeCount === "number" && tab.badgeCount > 0 && (
+                    <span
+                      className={`inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full font-mono text-[11px] font-bold tabular-nums ${
+                        isSelected
+                          ? "bg-forest-green text-harvest-gold"
+                          : "bg-harvest-gold text-on-harvest-gold"
+                      }`}
+                    >
+                      {tab.badgeCount}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -513,8 +566,8 @@ export default function AdminPage() {
                 </Button>
               </Card>
             ) : isLoadingOverview ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
-                {[0, 1, 2, 3].map((i) => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-gutter-md">
+                {[0, 1, 2, 3, 4].map((i) => (
                   <div
                     key={i}
                     className="h-32 rounded-2xl bg-light-surface-container animate-pulse border border-light-outline-variant/40"
@@ -523,8 +576,8 @@ export default function AdminPage() {
               </div>
             ) : (
               <>
-                {/* 4 Animated KPI Stat Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+                {/* 5 Animated KPI Stat Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-gutter-md">
                   <Card variant="featured" className="justify-between gap-gutter-sm">
                     <span className="font-label text-label-sm text-harvest-gold">
                       {t("admin.kpiTotalUsers")}
@@ -581,6 +634,36 @@ export default function AdminPage() {
                       {t("admin.kpiEngagementSub", {
                         searches: stats.totalSearches,
                         plans: stats.totalPlans,
+                      })}
+                    </p>
+                  </Card>
+
+                  <Card
+                    variant="elevated"
+                    className={`justify-between gap-gutter-sm ${
+                      newMessagesCount > 0
+                        ? "border-harvest-gold/70 bg-light-tertiary-container/35"
+                        : ""
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-label text-label-sm text-light-on-surface-variant">
+                        {t("admin.kpiNewMessages")}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleTabSelect("messages")}
+                        className="font-label text-label-sm text-light-secondary hover:underline shrink-0"
+                      >
+                        {t("admin.kpiOpenInbox")}
+                      </button>
+                    </div>
+                    <p className="font-mono text-display-md-mobile md:text-display-md text-forest-green tabular-nums">
+                      <NumberTicker value={newMessagesCount} durationMs={600} />
+                    </p>
+                    <p className="font-label text-label-sm text-light-on-surface-variant">
+                      {t("admin.kpiNewMessagesSub", {
+                        total: stats.totalMessagesCount || 0,
                       })}
                     </p>
                   </Card>
@@ -1342,6 +1425,16 @@ export default function AdminPage() {
               </>
             )}
           </div>
+        )}
+
+        {/* TAB 4: MESSAGES INBOX */}
+        {activeTab === "messages" && (
+          <AdminMessagesTab
+            showToast={showToast}
+            onNewCountChange={handleNewMessagesCountChange}
+            refreshSignal={messagesRefreshSignal}
+            onSessionExpired={handleSessionExpired}
+          />
         )}
       </section>
 

@@ -10,6 +10,7 @@ const FOOTER_LINKS = [
   { href: "/trends", key: "navbar.trends" },
   { href: "/insights", key: "navbar.insights" },
   { href: "/planner", key: "navbar.planner" },
+  { href: "/contact", key: "navbar.contact" },
   { href: "/auth", key: "navbar.login" },
 ];
 

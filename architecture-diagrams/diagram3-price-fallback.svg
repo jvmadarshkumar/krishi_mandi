@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 186" width="100%" height="100%" style="background:#FFFFFF;font-family:'Segoe UI', Arial, sans-serif;">
+
+  <defs>
+    <marker id="arr-forest" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0F2E1D"/>
+    </marker>
+    <marker id="arr-leaf" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#3FA34D"/>
+    </marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#9E6A00"/>
+    </marker>
+    <marker id="arr-clay" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#A64627"/>
+    </marker>
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F2E1D" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+<rect x="10" y="20" width="140" height="56" rx="9" fill="#FBF6E9" stroke="#0F2E1D" stroke-width="1.3"/>
+<text x="80" y="44" font-family="'Segoe UI', Arial, sans-serif" font-size="10.0" font-weight="700" fill="#0F2E1D" text-anchor="middle">Farm Details Submit</text>
+<text x="80" y="60" font-family="'Segoe UI', Arial, sans-serif" font-size="8.5" font-weight="600" fill="#424843" text-anchor="middle">Dashboard / Trends / API</text>
+<line x1="150" y1="48" x2="186" y2="48" stroke="#0F2E1D" stroke-width="1.6" marker-end="url(#arr-forest)"/>
+<rect x="188" y="20" width="166" height="56" rx="9" fill="#0F2E1D" stroke="#0F2E1D" stroke-width="1.4"/>
+<text x="271" y="43" font-family="'Segoe UI', Arial, sans-serif" font-size="10.2" font-weight="700" fill="#F2B33D" text-anchor="middle">API Calls getPrices()</text>
+<text x="271" y="59" font-family="'Segoe UI', Arial, sans-serif" font-size="8.6" font-weight="500" fill="#FFFFFF" text-anchor="middle">lib/prices.js (5m RAM cache)</text>
+<line x1="354" y1="48" x2="408" y2="48" stroke="#9E6A00" stroke-width="1.6" marker-end="url(#arr-gold)"/>
+<rect x="346.0" y="23.0" width="70.0" height="16" rx="4" fill="#FFFFFF" stroke="#9E6A00" stroke-width="0.7"/>
+<text x="381" y="34.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#9E6A00" text-anchor="middle">Try Tier 1</text>
+<rect x="410" y="16" width="174" height="62" rx="9" fill="#FFEED9" stroke="#7E5700" stroke-width="1.3" stroke-dasharray="5 3"/>
+<text x="497" y="37" font-family="'Segoe UI', Arial, sans-serif" font-size="10.0" font-weight="700" fill="#0F2E1D" text-anchor="middle">data.gov.in (AGMARKNET)</text>
+<text x="497" y="52" font-family="'Segoe UI', Arial, sans-serif" font-size="8.6" font-weight="600" fill="#7E5700" text-anchor="middle">6s AbortController timeout</text>
+<text x="497" y="65" font-family="'Segoe UI', Arial, sans-serif" font-size="8.4" font-weight="500" fill="#424843" text-anchor="middle">+ 60s refusal cooldown</text>
+<line x1="584" y1="48" x2="654" y2="48" stroke="#3FA34D" stroke-width="1.6" marker-end="url(#arr-leaf)"/>
+<rect x="575.0" y="23.0" width="88.0" height="16" rx="4" fill="#FFFFFF" stroke="#3FA34D" stroke-width="0.7"/>
+<text x="619" y="34.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#3FA34D" text-anchor="middle">Records found</text>
+<rect x="656" y="20" width="178" height="56" rx="9" fill="#C8EBD1" stroke="#3FA34D" stroke-width="1.3"/>
+<text x="745" y="42" font-family="'Segoe UI', Arial, sans-serif" font-size="10.0" font-weight="700" fill="#022111" text-anchor="middle">Normalize &amp; Upsert</text>
+<text x="745" y="57" font-family="'Segoe UI', Arial, sans-serif" font-size="8.6" font-weight="600" fill="#0F2E1D" text-anchor="middle">after() -&gt; bulkWrite MongoDB</text>
+<line x1="834" y1="48" x2="956" y2="48" stroke="#3FA34D" stroke-width="1.6" marker-end="url(#arr-leaf)"/>
+<rect x="848.0" y="23.0" width="94.0" height="16" rx="4" fill="#FFFFFF" stroke="#3FA34D" stroke-width="0.7"/>
+<text x="895" y="34.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#3FA34D" text-anchor="middle">source: 'live'</text>
+<path d="M 497,78 L 497,128 L 542,128" fill="none" stroke="#A64627" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-clay)"/>
+<rect x="379.0" y="97.0" width="142.0" height="16" rx="4" fill="#FFFFFF" stroke="#A64627" stroke-width="0.7"/>
+<text x="450" y="108.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#A64627" text-anchor="middle">Fail / Timeout / Empty</text>
+<path d="M 544,110 L 544,162 A 80.0,8 0 0,0 704,162 L 704,110 Z" fill="#FFFFFF" stroke="#A64627" stroke-width="1.3"/>
+<ellipse cx="624.0" cy="110" rx="80.0" ry="8" fill="#F5E3DC" stroke="#A64627" stroke-width="1.3"/>
+<text x="624" y="129" font-family="'Segoe UI', Arial, sans-serif" font-size="9.6" font-weight="700" fill="#0F2E1D" text-anchor="middle">Tier 2: MongoDB Cache</text>
+<text x="624" y="144" font-family="'Segoe UI', Arial, sans-serif" font-size="8.4" font-weight="600" fill="#424843" text-anchor="middle">PriceRecord (2m RAM cache)</text>
+<text x="624" y="158" font-family="'Segoe UI', Arial, sans-serif" font-size="8.2" font-weight="500" fill="#424843" text-anchor="middle">mergeSparseHistory (&lt;3d)</text>
+<path d="M 704,124 L 920,124 L 920,76 L 956,76" fill="none" stroke="#9E6A00" stroke-width="1.6" marker-end="url(#arr-gold)"/>
+<rect x="762.0" y="103.0" width="106.0" height="16" rx="4" fill="#FFFFFF" stroke="#9E6A00" stroke-width="0.7"/>
+<text x="815" y="114.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#9E6A00" text-anchor="middle">source: 'cached'</text>
+<path d="M 624,170 L 624,178 L 728,178 L 728,156" fill="none" stroke="#A64627" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-clay)"/>
+<rect x="714" y="134" width="170" height="42" rx="8" fill="#F5E3DC" stroke="#A64627" stroke-width="1.2"/>
+<text x="799" y="151" font-family="'Segoe UI', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#6E1F0F" text-anchor="middle">Tier 3: data/seed-prices.json</text>
+<text x="799" y="165" font-family="'Segoe UI', Arial, sans-serif" font-size="8.2" font-weight="600" fill="#424843" text-anchor="middle">3,600 rows (180d Punjab sample)</text>
+<path d="M 884,155 L 942,155 L 942,90 L 956,90" fill="none" stroke="#A64627" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-clay)"/>
+<rect x="872.0" y="135.0" width="106.0" height="16" rx="4" fill="#FFFFFF" stroke="#A64627" stroke-width="0.7"/>
+<text x="925" y="146.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#A64627" text-anchor="middle">source: 'sample'</text>
+<rect x="958" y="22" width="170" height="86" rx="10" fill="#0F2E1D" stroke="#0F2E1D" stroke-width="1.5" filter="url(#card-shadow)"/>
+<text x="1043" y="46" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#F2B33D" text-anchor="middle">JSON Response</text>
+<text x="1043" y="64" font-family="Consolas, 'Courier New', monospace" font-size="9.8" font-weight="700" fill="#FFFFFF" text-anchor="middle">{ data, source }</text>
+<text x="1043" y="82" font-family="'Segoe UI', Arial, sans-serif" font-size="8.8" font-weight="600" fill="#C8EBD1" text-anchor="middle">'live' | 'cached' | 'sample'</text>
+<text x="1043" y="97" font-family="'Segoe UI', Arial, sans-serif" font-size="8.3" font-weight="500" fill="#C8EBD1" text-anchor="middle">Shown as UI Data Badge</text>
+</svg>

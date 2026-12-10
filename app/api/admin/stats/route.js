@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import LoginLog from "@/models/LoginLog";
+import Message from "@/models/Message";
 import Plan from "@/models/Plan";
 import Search from "@/models/Search";
 import User from "@/models/User";
@@ -43,6 +44,8 @@ export async function GET() {
       loginsToday,
       totalSearches,
       totalPlans,
+      newMessagesCount,
+      totalMessagesCount,
       signupsRaw,
       loginsRaw,
     ] = await Promise.all([
@@ -54,6 +57,8 @@ export async function GET() {
       LoginLog.countDocuments({ createdAt: { $gte: todayUtcStart } }),
       Search.countDocuments({}),
       Plan.countDocuments({}),
+      Message.countDocuments({ status: "new" }),
+      Message.countDocuments({}),
       User.aggregate([
         { $match: { createdAt: { $gte: days14Start } } },
         {
@@ -101,6 +106,8 @@ export async function GET() {
           loginsToday,
           totalSearches,
           totalPlans,
+          newMessagesCount,
+          totalMessagesCount,
         },
         signupsPerDay,
         loginsPerDay,

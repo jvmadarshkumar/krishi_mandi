@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { href: "/trends", key: "navbar.trends", prefetch: false },
   { href: "/insights", key: "navbar.insights", prefetch: false },
   { href: "/planner", key: "navbar.planner", prefetch: false },
+  { href: "/contact", key: "navbar.contact", prefetch: true },
 ];
 
 /**
@@ -71,6 +72,20 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const lastVisitedPathRef = useRef("");
+
+  // Track previous route in sessionStorage so /contact "Attach page URL" knows where the user came from
+  useEffect(() => {
+    const prev = lastVisitedPathRef.current;
+    if (prev && prev !== pathname && prev !== "/contact") {
+      try {
+        window.sessionStorage.setItem("krishi_prev_path", prev);
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+    lastVisitedPathRef.current = pathname;
+  }, [pathname]);
 
   const isAuthPage = pathname === "/auth" || pathname.startsWith("/auth/");
   const isProtectedPage = PROTECTED_PREFIXES.some(
@@ -173,7 +188,7 @@ export function Navbar() {
         </Link>
 
         <nav
-          className="hidden lg:flex items-center justify-center gap-3 xl:gap-gutter-xl"
+          className="hidden lg:flex items-center justify-center gap-2.5 xl:gap-gutter-lg 2xl:gap-gutter-xl"
           aria-label={t("navbar.primaryAria")}
         >
           {[

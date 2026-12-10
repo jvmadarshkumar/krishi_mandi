@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 212" width="100%" height="100%" style="background:#FFFFFF;font-family:'Segoe UI', Arial, sans-serif;">
+
+  <defs>
+    <marker id="arr-forest" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0F2E1D"/>
+    </marker>
+    <marker id="arr-leaf" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#3FA34D"/>
+    </marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#9E6A00"/>
+    </marker>
+    <marker id="arr-clay" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#A64627"/>
+    </marker>
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F2E1D" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+<rect x="8" y="10" width="114" height="44" rx="8" fill="#FBF6E9" stroke="#0F2E1D" stroke-width="1.3"/>
+<text x="65" y="29" font-family="'Segoe UI', Arial, sans-serif" font-size="10.0" font-weight="700" fill="#0F2E1D" text-anchor="middle">User Signup</text>
+<text x="65" y="43" font-family="'Segoe UI', Arial, sans-serif" font-size="8.2" font-weight="600" fill="#424843" text-anchor="middle">POST /api/auth/signup</text>
+<line x1="122" y1="32" x2="148" y2="32" stroke="#0F2E1D" stroke-width="1.6" marker-end="url(#arr-forest)"/>
+<rect x="150" y="10" width="132" height="44" rx="8" fill="#FFFFFF" stroke="#0F2E1D" stroke-width="1.2"/>
+<text x="216" y="28" font-family="'Segoe UI', Arial, sans-serif" font-size="9.6" font-weight="700" fill="#0F2E1D" text-anchor="middle">Save Unverified User</text>
+<text x="216" y="42" font-family="'Segoe UI', Arial, sans-serif" font-size="8.2" font-weight="600" fill="#424843" text-anchor="middle">bcrypt hash + 6-digit OTP</text>
+<line x1="282" y1="32" x2="368" y2="32" stroke="#9E6A00" stroke-width="1.6" marker-end="url(#arr-gold)"/>
+<rect x="370" y="8" width="150" height="46" rx="8" fill="#FFEED9" stroke="#7E5700" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="445" y="27" font-family="'Segoe UI', Arial, sans-serif" font-size="9.8" font-weight="700" fill="#0F2E1D" text-anchor="middle">Gmail SMTP Email</text>
+<text x="445" y="41" font-family="'Segoe UI', Arial, sans-serif" font-size="8.4" font-weight="600" fill="#7E5700" text-anchor="middle">60s cooldown, 5/hr cap</text>
+<line x1="520" y1="32" x2="542" y2="32" stroke="#3FA34D" stroke-width="1.6" marker-end="url(#arr-leaf)"/>
+<rect x="544" y="10" width="146" height="44" rx="8" fill="#C8EBD1" stroke="#3FA34D" stroke-width="1.3"/>
+<text x="617" y="28" font-family="'Segoe UI', Arial, sans-serif" font-size="8.7" font-weight="700" fill="#022111" text-anchor="middle">POST /api/auth/verify-otp</text>
+<text x="617" y="42" font-family="'Segoe UI', Arial, sans-serif" font-size="8.4" font-weight="600" fill="#0F2E1D" text-anchor="middle">10m TTL, max 5 tries</text>
+<rect x="8" y="84" width="114" height="44" rx="8" fill="#FBF6E9" stroke="#0F2E1D" stroke-width="1.3"/>
+<text x="65" y="103" font-family="'Segoe UI', Arial, sans-serif" font-size="10.0" font-weight="700" fill="#0F2E1D" text-anchor="middle">Email Login</text>
+<text x="65" y="117" font-family="'Segoe UI', Arial, sans-serif" font-size="8.2" font-weight="600" fill="#424843" text-anchor="middle">POST /api/auth/login</text>
+<line x1="122" y1="106" x2="148" y2="106" stroke="#0F2E1D" stroke-width="1.6" marker-end="url(#arr-forest)"/>
+<rect x="150" y="84" width="132" height="44" rx="8" fill="#FFFFFF" stroke="#0F2E1D" stroke-width="1.2"/>
+<text x="216" y="102" font-family="'Segoe UI', Arial, sans-serif" font-size="9.6" font-weight="700" fill="#0F2E1D" text-anchor="middle">Verify bcrypt &amp; Flags</text>
+<text x="216" y="116" font-family="'Segoe UI', Arial, sans-serif" font-size="8.2" font-weight="600" fill="#424843" text-anchor="middle">Check blocked / verified</text>
+<path d="M 282,94 L 326,94 L 326,42 L 368,42" fill="none" stroke="#A64627" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-clay)"/>
+<rect x="276.0" y="59.0" width="100.0" height="16" rx="4" fill="#FFFFFF" stroke="#A64627" stroke-width="0.7"/>
+<text x="326" y="70.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#A64627" text-anchor="middle">!verified (403)</text>
+<rect x="370" y="114" width="150" height="32" rx="7" fill="#F5E3DC" stroke="#A64627" stroke-width="1.2"/>
+<text x="445" y="128" font-family="'Segoe UI', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#6E1F0F" text-anchor="middle">isBlocked = true</text>
+<text x="445" y="140" font-family="'Segoe UI', Arial, sans-serif" font-size="8.4" font-weight="600" fill="#6E1F0F" text-anchor="middle">Reject (403 Blocked)</text>
+<path d="M 282,118 L 326,118 L 326,130 L 368,130" fill="none" stroke="#A64627" stroke-width="1.3" marker-end="url(#arr-clay)"/>
+<path d="M 282,102 L 544,102 L 544,102 L 712,102" fill="none" stroke="#3FA34D" stroke-width="1.6" marker-end="url(#arr-leaf)"/>
+<rect x="588.0" y="83.0" width="58.0" height="16" rx="4" fill="#FFFFFF" stroke="#3FA34D" stroke-width="0.7"/>
+<text x="617" y="94.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#3FA34D" text-anchor="middle">Verified</text>
+<rect x="8" y="156" width="114" height="46" rx="8" fill="#FFEED9" stroke="#7E5700" stroke-width="1.3"/>
+<text x="65" y="175" font-family="'Segoe UI', Arial, sans-serif" font-size="10.0" font-weight="700" fill="#0F2E1D" text-anchor="middle">Google OAuth</text>
+<text x="65" y="189" font-family="'Segoe UI', Arial, sans-serif" font-size="8.2" font-weight="600" fill="#7E5700" text-anchor="middle">GET /api/auth/google</text>
+<line x1="122" y1="179" x2="148" y2="179" stroke="#9E6A00" stroke-width="1.6" marker-end="url(#arr-gold)"/>
+<rect x="150" y="156" width="132" height="46" rx="8" fill="#FFFFFF" stroke="#7E5700" stroke-width="1.2" stroke-dasharray="5 3"/>
+<text x="216" y="175" font-family="'Segoe UI', Arial, sans-serif" font-size="9.6" font-weight="700" fill="#0F2E1D" text-anchor="middle">Set State Cookie</text>
+<text x="216" y="189" font-family="'Segoe UI', Arial, sans-serif" font-size="8.2" font-weight="600" fill="#424843" text-anchor="middle">Google Consent Screen</text>
+<line x1="282" y1="179" x2="368" y2="179" stroke="#9E6A00" stroke-width="1.6" marker-end="url(#arr-gold)"/>
+<rect x="370" y="156" width="150" height="46" rx="8" fill="#FFFFFF" stroke="#0F2E1D" stroke-width="1.2"/>
+<text x="445" y="175" font-family="'Segoe UI', Arial, sans-serif" font-size="8.4" font-weight="700" fill="#0F2E1D" text-anchor="middle">GET /api/auth/google/callback</text>
+<text x="445" y="189" font-family="'Segoe UI', Arial, sans-serif" font-size="8.4" font-weight="600" fill="#424843" text-anchor="middle">timingSafeEqual(state)</text>
+<line x1="520" y1="179" x2="542" y2="179" stroke="#3FA34D" stroke-width="1.6" marker-end="url(#arr-leaf)"/>
+<rect x="544" y="156" width="146" height="46" rx="8" fill="#C8EBD1" stroke="#3FA34D" stroke-width="1.2"/>
+<text x="617" y="175" font-family="'Segoe UI', Arial, sans-serif" font-size="9.6" font-weight="700" fill="#022111" text-anchor="middle">Find / Link / Create</text>
+<text x="617" y="189" font-family="'Segoe UI', Arial, sans-serif" font-size="8.4" font-weight="600" fill="#0F2E1D" text-anchor="middle">googleLinked + check block</text>
+<path d="M 690,32 L 700,32 L 700,96 L 712,96" fill="none" stroke="#3FA34D" stroke-width="1.6" marker-end="url(#arr-leaf)"/>
+<path d="M 690,179 L 700,179 L 700,114 L 712,114" fill="none" stroke="#3FA34D" stroke-width="1.6" marker-end="url(#arr-leaf)"/>
+<rect x="714" y="66" width="148" height="78" rx="10" fill="#0F2E1D" stroke="#0F2E1D" stroke-width="1.5" filter="url(#card-shadow)"/>
+<text x="788" y="87" font-family="'Segoe UI', Arial, sans-serif" font-size="10.4" font-weight="700" fill="#F2B33D" text-anchor="middle">Issue Session JWT</text>
+<text x="788" y="104" font-family="'Segoe UI', Arial, sans-serif" font-size="9.1" font-weight="600" fill="#FFFFFF" text-anchor="middle">httpOnly cookie (7d)</text>
+<text x="788" y="118" font-family="'Segoe UI', Arial, sans-serif" font-size="8.5" font-weight="500" fill="#C8EBD1" text-anchor="middle">Write LoginLog entry</text>
+<text x="788" y="132" font-family="'Segoe UI', Arial, sans-serif" font-size="8.3" font-weight="600" fill="#F2B33D" text-anchor="middle">ADMIN_EMAILS role check</text>
+<line x1="862" y1="105" x2="886" y2="105" stroke="#3FA34D" stroke-width="1.6" marker-end="url(#arr-leaf)"/>
+<rect x="888" y="52" width="132" height="106" rx="10" fill="#F5F0E4" stroke="#0F2E1D" stroke-width="1.4"/>
+<text x="954" y="74" font-family="'Segoe UI', Arial, sans-serif" font-size="10.2" font-weight="700" fill="#0F2E1D" text-anchor="middle">proxy.js Guard</text>
+<text x="954" y="92" font-family="Consolas, 'Courier New', monospace" font-size="9.0" font-weight="700" fill="#7E5700" text-anchor="middle">jose jwtVerify()</text>
+<text x="954" y="109" font-family="'Segoe UI', Arial, sans-serif" font-size="8.8" font-weight="600" fill="#1D1C14" text-anchor="middle">Check token &amp; role</text>
+<text x="954" y="127" font-family="'Segoe UI', Arial, sans-serif" font-size="8.4" font-weight="600" fill="#6E1F0F" text-anchor="middle">Fail -&gt; /auth or</text>
+<text x="954" y="140" font-family="'Segoe UI', Arial, sans-serif" font-size="8.4" font-weight="600" fill="#6E1F0F" text-anchor="middle">/dashboard (403)</text>
+<line x1="1020" y1="105" x2="1044" y2="105" stroke="#3FA34D" stroke-width="1.6" marker-end="url(#arr-leaf)"/>
+<rect x="1046" y="68" width="86" height="74" rx="10" fill="#C8EBD1" stroke="#3FA34D" stroke-width="1.4"/>
+<text x="1089" y="98" font-family="'Segoe UI', Arial, sans-serif" font-size="10.0" font-weight="700" fill="#022111" text-anchor="middle">Protected</text>
+<text x="1089" y="113" font-family="Consolas, 'Courier New', monospace" font-size="9.2" font-weight="600" fill="#0F2E1D" text-anchor="middle">/dashboard</text>
+<text x="1089" y="127" font-family="Consolas, 'Courier New', monospace" font-size="9.2" font-weight="600" fill="#0F2E1D" text-anchor="middle">&amp; /admin</text>
+</svg>

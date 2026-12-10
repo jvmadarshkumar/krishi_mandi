@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 670 326" width="100%" height="100%" style="background:#FFFFFF;font-family:'Segoe UI', Arial, sans-serif;">
+
+  <defs>
+    <marker id="arr-forest" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0F2E1D"/>
+    </marker>
+    <marker id="arr-leaf" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#3FA34D"/>
+    </marker>
+    <marker id="arr-gold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#9E6A00"/>
+    </marker>
+    <marker id="arr-clay" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#A64627"/>
+    </marker>
+    <filter id="card-shadow" x="-3%" y="-3%" width="106%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0F2E1D" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+<rect x="10" y="104" width="186" height="131.5" rx="7" fill="#FFFFFF" stroke="#0F2E1D" stroke-width="1.3" filter="url(#card-shadow)"/>
+<rect x="10" y="104" width="186" height="24" rx="6" fill="#0F2E1D"/>
+<rect x="10" y="122" width="186" height="6" fill="#0F2E1D"/>
+<text x="18" y="119.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.8" font-weight="700" fill="#F2B33D" text-anchor="start">User</text>
+<text x="17" y="140.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="700" fill="#0F2E1D" text-anchor="start">PK  _id: ObjectId</text>
+<text x="17" y="155.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">UK  email: String (unique)</text>
+<text x="17" y="169.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    name, avatar, role</text>
+<text x="17" y="184.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    passwordHash (nullable)</text>
+<text x="17" y="198.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    emailVerified, isBlocked</text>
+<text x="17" y="213.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    authProvider, googleLinked</text>
+<text x="17" y="227.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    lastLoginAt, loginCount</text>
+<rect x="236" y="30" width="200" height="102.5" rx="7" fill="#FFFFFF" stroke="#0F2E1D" stroke-width="1.3" filter="url(#card-shadow)"/>
+<rect x="236" y="30" width="200" height="24" rx="6" fill="#0F2E1D"/>
+<rect x="236" y="48" width="200" height="6" fill="#0F2E1D"/>
+<text x="244" y="45.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.8" font-weight="700" fill="#F2B33D" text-anchor="start">Search</text>
+<text x="243" y="66.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="700" fill="#0F2E1D" text-anchor="start">PK  _id: ObjectId</text>
+<text x="243" y="81.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="700" fill="#0F2E1D" text-anchor="start">FK  userId -&gt; User._id (idx)</text>
+<text x="243" y="95.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    state, district, crop</text>
+<text x="243" y="110.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    soilType, season, landAcres</text>
+<text x="243" y="124.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    insights: Mixed, createdAt</text>
+<rect x="236" y="136" width="200" height="102.5" rx="7" fill="#FFFFFF" stroke="#0F2E1D" stroke-width="1.3" filter="url(#card-shadow)"/>
+<rect x="236" y="136" width="200" height="24" rx="6" fill="#0F2E1D"/>
+<rect x="236" y="154" width="200" height="6" fill="#0F2E1D"/>
+<text x="244" y="151.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.8" font-weight="700" fill="#F2B33D" text-anchor="start">Plan</text>
+<text x="243" y="172.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="700" fill="#0F2E1D" text-anchor="start">PK  _id: ObjectId</text>
+<text x="243" y="187.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="700" fill="#0F2E1D" text-anchor="start">FK  userId -&gt; User._id (idx)</text>
+<text x="243" y="201.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    inputs: Mixed (costs, msp)</text>
+<text x="243" y="216.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    results: Mixed (scenarios)</text>
+<text x="243" y="230.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    createdAt: Date</text>
+<rect x="236" y="234" width="200" height="88.0" rx="7" fill="#FFFFFF" stroke="#0F2E1D" stroke-width="1.3" filter="url(#card-shadow)"/>
+<rect x="236" y="234" width="200" height="24" rx="6" fill="#0F2E1D"/>
+<rect x="236" y="252" width="200" height="6" fill="#0F2E1D"/>
+<text x="244" y="249.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.8" font-weight="700" fill="#F2B33D" text-anchor="start">LoginLog</text>
+<text x="243" y="270.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="700" fill="#0F2E1D" text-anchor="start">PK  _id: ObjectId</text>
+<text x="243" y="285.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="700" fill="#0F2E1D" text-anchor="start">FK  userId -&gt; User._id (idx)</text>
+<text x="243" y="299.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    method, ip, userAgent</text>
+<text x="243" y="314.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">IX  createdAt | {userId, createdAt}</text>
+<rect x="464" y="30" width="198" height="88.0" rx="7" fill="#FFFFFF" stroke="#0F2E1D" stroke-width="1.3" filter="url(#card-shadow)"/>
+<rect x="464" y="30" width="198" height="24" rx="6" fill="#0F2E1D"/>
+<rect x="464" y="48" width="198" height="6" fill="#0F2E1D"/>
+<text x="472" y="45.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.8" font-weight="700" fill="#F2B33D" text-anchor="start">Otp</text>
+<rect x="612.6" y="35" width="44.4" height="14" rx="4" fill="#FFEED9"/>
+<text x="634.8" y="44.5" font-family="'Segoe UI', Arial, sans-serif" font-size="7.6" font-weight="700" fill="#0F2E1D" text-anchor="middle">TTL 10m</text>
+<text x="471" y="66.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="700" fill="#0F2E1D" text-anchor="start">PK  _id: ObjectId</text>
+<text x="471" y="81.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">IX  email (idx), otpHash, attempts</text>
+<text x="471" y="95.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    purpose (verify / reset)</text>
+<text x="471" y="110.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="700" fill="#9E6A00" text-anchor="start">TTL expiresAt (expireAfterSeconds:0)</text>
+<rect x="464" y="128" width="198" height="73.5" rx="7" fill="#FFFFFF" stroke="#0F2E1D" stroke-width="1.3" filter="url(#card-shadow)"/>
+<rect x="464" y="128" width="198" height="24" rx="6" fill="#0F2E1D"/>
+<rect x="464" y="146" width="198" height="6" fill="#0F2E1D"/>
+<text x="472" y="143.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.8" font-weight="700" fill="#F2B33D" text-anchor="start">OtpRequestLog</text>
+<rect x="617.8" y="133" width="39.2" height="14" rx="4" fill="#FFEED9"/>
+<text x="637.4" y="142.5" font-family="'Segoe UI', Arial, sans-serif" font-size="7.6" font-weight="700" fill="#0F2E1D" text-anchor="middle">TTL 1h</text>
+<text x="471" y="164.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="700" fill="#0F2E1D" text-anchor="start">PK  _id: ObjectId</text>
+<text x="471" y="179.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">IX  email (idx)</text>
+<text x="471" y="193.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="700" fill="#9E6A00" text-anchor="start">TTL createdAt (expireAfterSeconds:3600)</text>
+<rect x="464" y="208" width="198" height="88.0" rx="7" fill="#FFFFFF" stroke="#3FA34D" stroke-width="1.3" filter="url(#card-shadow)"/>
+<rect x="464" y="208" width="198" height="24" rx="6" fill="#3FA34D"/>
+<rect x="464" y="226" width="198" height="6" fill="#3FA34D"/>
+<text x="472" y="223.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.8" font-weight="700" fill="#FFFFFF" text-anchor="start">PriceRecord</text>
+<rect x="623.0" y="213" width="34.0" height="14" rx="4" fill="#FFEED9"/>
+<text x="640.0" y="222.5" font-family="'Segoe UI', Arial, sans-serif" font-size="7.6" font-weight="700" fill="#0F2E1D" text-anchor="middle">CACHE</text>
+<text x="471" y="244.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="700" fill="#0F2E1D" text-anchor="start">PK  _id: ObjectId</text>
+<text x="471" y="259.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">IX  crop, state, district, date</text>
+<text x="471" y="273.5" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">    market, min/max/modalPrice</text>
+<text x="471" y="288.0" font-family="Consolas, 'Courier New', monospace" font-size="8.3" font-weight="500" fill="#1D1C14" text-anchor="start">UK  {crop, market, date} unique</text>
+<path d="M 196,134 L 214,134 L 214,74 L 234,74" fill="none" stroke="#0F2E1D" stroke-width="1.4" marker-end="url(#arr-forest)"/>
+<text x="222" y="68" font-family="'Segoe UI', Arial, sans-serif" font-size="8.4" font-weight="700" fill="#0F2E1D" text-anchor="middle">1:N</text>
+<line x1="196" y1="174" x2="234" y2="174" stroke="#0F2E1D" stroke-width="1.4" marker-end="url(#arr-forest)"/>
+<text x="215" y="168" font-family="'Segoe UI', Arial, sans-serif" font-size="8.4" font-weight="700" fill="#0F2E1D" text-anchor="middle">1:N</text>
+<path d="M 196,214 L 214,214 L 214,276 L 234,276" fill="none" stroke="#0F2E1D" stroke-width="1.4" marker-end="url(#arr-forest)"/>
+<text x="222" y="288" font-family="'Segoe UI', Arial, sans-serif" font-size="8.4" font-weight="700" fill="#0F2E1D" text-anchor="middle">1:N</text>
+<path d="M 102,104 L 102,14 L 448,14 L 448,64 L 462,64" fill="none" stroke="#9E6A00" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-gold)"/>
+<rect x="189.0" y="5.0" width="190.0" height="16" rx="4" fill="#FFFFFF" stroke="#9E6A00" stroke-width="0.7"/>
+<text x="284" y="16.5" font-family="'Segoe UI', Arial, sans-serif" font-size="9.2" font-weight="700" fill="#9E6A00" text-anchor="middle">email match (OTP &amp; rate-limit)</text>
+<path d="M 448,64 L 448,156 L 462,156" fill="none" stroke="#9E6A00" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-gold)"/>
+</svg>
