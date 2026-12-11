@@ -129,7 +129,8 @@ export async function GET(request) {
       role: user.role || "farmer",
     });
 
-    const response = NextResponse.redirect(new URL("/dashboard", baseUrl));
+    const destination = user.role === "admin" ? "/admin" : "/dashboard";
+    const response = NextResponse.redirect(new URL(destination, baseUrl));
     response.cookies.set(AUTH_COOKIE_NAME, sessionToken, getAuthCookieOptions());
     response.cookies.delete(GOOGLE_STATE_COOKIE);
     return response;
