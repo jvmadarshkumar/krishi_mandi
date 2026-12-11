@@ -166,6 +166,14 @@ export function Navbar() {
     }
   };
 
+  const isAdmin = user?.role === "admin";
+  const visibleNavLinks = isAdmin
+    ? [
+        ...NAV_LINKS.filter((link) => link.href !== "/contact"),
+        { href: "/admin", key: "navbar.admin", prefetch: false },
+      ]
+    : NAV_LINKS;
+
   return (
     <header className="no-print sticky top-0 z-40 bg-forest-green/95 backdrop-blur-md border-b border-dark-outline-variant/60">
       <div className="max-w-7xl mx-auto px-2.5 sm:px-gutter-md md:px-page-margin py-2.5 md:py-gutter-md flex flex-nowrap items-center justify-between gap-1.5 sm:gap-2 md:gap-gutter-md">
@@ -191,12 +199,7 @@ export function Navbar() {
           className="hidden lg:flex items-center justify-center gap-2.5 xl:gap-gutter-lg 2xl:gap-gutter-xl"
           aria-label={t("navbar.primaryAria")}
         >
-          {[
-            ...NAV_LINKS,
-            ...(user?.role === "admin"
-              ? [{ href: "/admin", key: "navbar.admin", prefetch: false }]
-              : []),
-          ].map((link) => {
+          {visibleNavLinks.map((link) => {
             const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <Link
@@ -293,12 +296,7 @@ export function Navbar() {
                   <span>{t("navbar.signedInAs", { name: user.name })}</span>
                 </div>
               )}
-              {[
-                ...NAV_LINKS,
-                ...(user?.role === "admin"
-                  ? [{ href: "/admin", key: "navbar.admin", prefetch: false }]
-                  : []),
-              ].map((link) => {
+              {visibleNavLinks.map((link) => {
                 const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
                 return (
                   <Link
