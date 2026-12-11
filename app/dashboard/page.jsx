@@ -45,7 +45,16 @@ function formatDelta(value) {
 }
 
 export default function DashboardPage() {
-  const { farm, setFarm, hasSavedFarm, setHasSavedFarm, watchlist, setWatchlist } = useFarm();
+  const {
+    farm,
+    setFarm,
+    hasSavedFarm,
+    setHasSavedFarm,
+    watchlist,
+    setWatchlist,
+    profileUser,
+    dashboardCacheRef,
+  } = useFarm();
   const { t, tCrop, tSeason, tSoil, tState, formatDate } = useTranslation();
 
   // Form inputs (initialized from shared FarmContext with English internal IDs)
@@ -56,8 +65,8 @@ export default function DashboardPage() {
   const [formSeason, setFormSeason] = useState(farm.season);
   const [formAcres, setFormAcres] = useState(farm.landAcres);
 
-  // Logged-in farmer first name (falls back cleanly to translated generic label)
-  const [farmerName, setFarmerName] = useState("");
+  // Logged-in farmer first name derived directly from FarmContext profile
+  const farmerName = profileUser?.name ? profileUser.name.split(" ")[0] : "";
 
   // Price & market states
   const [currentData, setCurrentData] = useState(null);
@@ -91,66 +100,85 @@ export default function DashboardPage() {
     setFormDistrict(nextDistricts[0] || "");
   };
 
-  // Load current prices + nearby markets from our API routes with stale-request cancellation
-  const loadPricesAndMarkets = useCallback(async ({ crop, state, district }) => {
-    const reqId = ++priceReqIdRef.current;
-    try {
-      const qs = new URLSearchParams({ crop, state, district }).toString();
-      const [priceRes, marketRes] = await Promise.all([
-        fetch(`/api/prices/current?${qs}`, { cache: "no-store" }),
-        fetch(`/api/markets/nearby?${qs}`, { cache: "no-store" }),
-      ]);
-
-      if (reqId !== priceReqIdRef.current) return;
-
-      const priceJson = await priceRes.json();
-      const marketJson = await marketRes.json();
-
-      if (reqId !== priceReqIdRef.current) return;
-
-      if (!priceRes.ok) {
-        setPriceErrorKey("errors.pricesLoadFailed");
-        setCurrentData(null);
-        setMarkets([]);
-        return;
+  // Load current prices + nearby markets with 3-min client cache & stale-request cancellation
+  const loadPricesAndMarkets = useCallback(
+    async ({ crop, state, district }, { bypassCache = false } = {}) => {
+      const cacheKey = `${crop}|${state}|${district}`.toLowerCase();
+      if (!bypassCache && dashboardCacheRef?.current) {
+        const cached = dashboardCacheRef.current.get(cacheKey);
+        if (cached && Date.now() - cached.timestamp < 3 * 60 * 1000) {
+          setPriceErrorKey("");
+          setCurrentData(cached.currentData);
+          setSource(cached.source);
+          setMarkets(cached.markets);
+          setIsLoadingPrices(false);
+          return;
+        }
       }
 
-      setPriceErrorKey("");
-      setCurrentData(priceJson);
-      setSource(priceJson?.source || marketJson?.source || "sample");
-      setMarkets(Array.isArray(marketJson?.markets) ? marketJson.markets.slice(0, 3) : []);
-    } catch {
-      if (reqId === priceReqIdRef.current) {
-        setPriceErrorKey("errors.pricesNetwork");
-        setCurrentData(null);
-        setMarkets([]);
-      }
-    } finally {
-      if (reqId === priceReqIdRef.current) {
-        setIsLoadingPrices(false);
-      }
-    }
-  }, []);
+      const reqId = ++priceReqIdRef.current;
+      try {
+        const qs = new URLSearchParams({ crop, state, district }).toString();
+        const [priceRes, marketRes] = await Promise.all([
+          fetch(`/api/prices/current?${qs}`, { cache: "no-store" }),
+          fetch(`/api/markets/nearby?${qs}`, { cache: "no-store" }),
+        ]);
 
-  // Load initial logged-in farmer name and recent saved searches once on mount
+        if (reqId !== priceReqIdRef.current) return;
+
+        const priceJson = await priceRes.json();
+        const marketJson = await marketRes.json();
+
+        if (reqId !== priceReqIdRef.current) return;
+
+        if (!priceRes.ok) {
+          setPriceErrorKey("errors.pricesLoadFailed");
+          setCurrentData(null);
+          setMarkets([]);
+          return;
+        }
+
+        const resolvedSource = priceJson?.source || marketJson?.source || "sample";
+        const resolvedMarkets = Array.isArray(marketJson?.markets)
+          ? marketJson.markets.slice(0, 3)
+          : [];
+
+        setPriceErrorKey("");
+        setCurrentData(priceJson);
+        setSource(resolvedSource);
+        setMarkets(resolvedMarkets);
+
+        if (dashboardCacheRef?.current) {
+          dashboardCacheRef.current.set(cacheKey, {
+            timestamp: Date.now(),
+            currentData: priceJson,
+            source: resolvedSource,
+            markets: resolvedMarkets,
+          });
+        }
+      } catch {
+        if (reqId === priceReqIdRef.current) {
+          setPriceErrorKey("errors.pricesNetwork");
+          setCurrentData(null);
+          setMarkets([]);
+        }
+      } finally {
+        if (reqId === priceReqIdRef.current) {
+          setIsLoadingPrices(false);
+        }
+      }
+    },
+    [dashboardCacheRef]
+  );
+
+  // Load recent saved searches once on mount (reuse profileUser from FarmContext)
   useEffect(() => {
     let active = true;
 
     async function loadUserAndSearches() {
       try {
-        const [meRes, searchesRes] = await Promise.all([
-          fetch("/api/auth/me", { cache: "no-store" }),
-          fetch("/api/searches", { cache: "no-store" }),
-        ]);
-
+        const searchesRes = await fetch("/api/searches", { cache: "no-store" });
         if (!active) return;
-
-        if (meRes.ok) {
-          const meData = await meRes.json();
-          if (meData?.user?.name) {
-            setFarmerName(meData.user.name.split(" ")[0]);
-          }
-        }
 
         if (searchesRes.ok) {
           const searchData = await searchesRes.json();
@@ -288,7 +316,7 @@ export default function DashboardPage() {
     setHasSavedFarm(true);
 
     if (sameLookup) {
-      loadPricesAndMarkets(nextFarm);
+      loadPricesAndMarkets(nextFarm, { bypassCache: true });
     }
 
     try {
@@ -350,7 +378,7 @@ export default function DashboardPage() {
     setHasSavedFarm(true);
 
     if (sameLookup) {
-      loadPricesAndMarkets(nextFarm);
+      loadPricesAndMarkets(nextFarm, { bypassCache: true });
     }
   };
 

@@ -13,10 +13,10 @@ const PROTECTED_PREFIXES = ["/dashboard", "/trends", "/insights", "/planner", "/
 const NAV_LINKS = [
   { href: "/overview", key: "navbar.liveMandis", prefetch: true },
   { href: "/mandis", key: "navbar.mandiMap", prefetch: true },
-  { href: "/dashboard", key: "navbar.dashboard", prefetch: false },
-  { href: "/trends", key: "navbar.trends", prefetch: false },
-  { href: "/insights", key: "navbar.insights", prefetch: false },
-  { href: "/planner", key: "navbar.planner", prefetch: false },
+  { href: "/dashboard", key: "navbar.dashboard", protectedRoute: true },
+  { href: "/trends", key: "navbar.trends", protectedRoute: true },
+  { href: "/insights", key: "navbar.insights", protectedRoute: true },
+  { href: "/planner", key: "navbar.planner", protectedRoute: true },
   { href: "/contact", key: "navbar.contact", prefetch: true },
 ];
 
@@ -123,34 +123,17 @@ export function Navbar() {
     }
   }, [handleInvalidSession]);
 
-  // Refresh session state on route change or auth state events
+  // Fetch session once on mount and on auth state changes (avoid re-fetching on every route switch)
   useEffect(() => {
-    let active = true;
-    const syncSession = async () => {
-      try {
-        const response = await fetch("/api/auth/me", { cache: "no-store" });
-        if (!active) return;
-        if (!response.ok) {
-          const data = await response.json().catch(() => ({}));
-          if (active) {
-            handleInvalidSession(Boolean(data?.cleared));
-          }
-          return;
-        }
-        const data = await response.json();
-        if (active) setUser(data?.user || null);
-      } catch {
-        if (active) setUser(null);
-      }
-    };
-
-    syncSession();
+    const timer = setTimeout(() => {
+      loadCurrentUser();
+    }, 0);
     window.addEventListener("krishi-auth-changed", loadCurrentUser);
     return () => {
-      active = false;
+      clearTimeout(timer);
       window.removeEventListener("krishi-auth-changed", loadCurrentUser);
     };
-  }, [pathname, loadCurrentUser, handleInvalidSession]);
+  }, [loadCurrentUser]);
 
   // Sign out via POST /api/auth/logout
   const handleLogout = async () => {
@@ -168,12 +151,17 @@ export function Navbar() {
   };
 
   const isAdmin = user?.role === "admin";
-  const visibleNavLinks = isAdmin
-    ? [
-        ...NAV_LINKS.filter((link) => link.href !== "/contact"),
-        { href: "/admin", key: "navbar.admin", prefetch: false },
-      ]
-    : NAV_LINKS;
+  const visibleNavLinks = (
+    isAdmin
+      ? [
+          ...NAV_LINKS.filter((link) => link.href !== "/contact"),
+          { href: "/admin", key: "navbar.admin", protectedRoute: true },
+        ]
+      : NAV_LINKS
+  ).map((link) => ({
+    ...link,
+    prefetch: link.protectedRoute ? Boolean(user) : link.prefetch,
+  }));
 
   return (
     <header className="no-print sticky top-0 z-40 bg-forest-green/95 backdrop-blur-md border-b border-dark-outline-variant/60">

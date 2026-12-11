@@ -49,7 +49,9 @@ export function FarmProvider({ children }) {
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [watchlist, setWatchlist] = useState([]);
   const [profileUser, setProfileUser] = useState(null);
-  // In-memory client caches keep tab switching across /insights and /planner instant (0ms)
+  // In-memory client caches keep tab switching across /dashboard, /trends, /insights and /planner instant (0ms)
+  const dashboardCacheRef = useRef(new Map());
+  const trendsCacheRef = useRef(new Map());
   const insightsCacheRef = useRef(new Map());
   const plannerCacheRef = useRef(new Map());
 
@@ -111,6 +113,8 @@ export function FarmProvider({ children }) {
         setWatchlist,
         profileUser,
         refreshProfile,
+        dashboardCacheRef,
+        trendsCacheRef,
         insightsCacheRef,
         plannerCacheRef,
       }}

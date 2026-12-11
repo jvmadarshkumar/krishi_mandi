@@ -12,7 +12,7 @@ import { getCropEmoji, useFarm } from "@/components/providers/FarmContext";
 import { useTranslation } from "@/components/LanguageProvider";
 
 export default function TrendsPage() {
-  const { farm, setFarm, setHasSavedFarm } = useFarm();
+  const { farm, setFarm, setHasSavedFarm, trendsCacheRef } = useFarm();
   const { t, tCrop, tState } = useTranslation();
 
   // Apply mandi link query params (?crop=&state=&district=) when arriving from /overview
@@ -50,6 +50,16 @@ export default function TrendsPage() {
     let active = true;
 
     async function fetchHistory() {
+      const cacheKey = `hist|${farm.crop}|${farm.state}|${farm.district}|${days}`.toLowerCase();
+      const cached = trendsCacheRef?.current?.get(cacheKey);
+      if (cached && Date.now() - cached.timestamp < 3 * 60 * 1000) {
+        setHistoryErrorKey("");
+        setHistoryData(cached.historyData);
+        if (cached.source) setSource(cached.source);
+        setIsLoadingHistory(false);
+        return;
+      }
+
       setIsLoadingHistory(true);
       setHistoryErrorKey("");
       try {
@@ -70,12 +80,18 @@ export default function TrendsPage() {
           return;
         }
 
-        setHistoryData({
+        const nextHistory = {
           found: Boolean(json?.found),
           series: Array.isArray(json?.series) ? json.series : [],
           stats: json?.stats || null,
-        });
+        };
+        setHistoryData(nextHistory);
         if (json?.source) setSource(json.source);
+        trendsCacheRef?.current?.set(cacheKey, {
+          timestamp: Date.now(),
+          historyData: nextHistory,
+          source: json?.source,
+        });
       } catch {
         if (active) {
           setHistoryErrorKey("errors.trendsNetwork");
@@ -90,13 +106,25 @@ export default function TrendsPage() {
     return () => {
       active = false;
     };
-  }, [farm.crop, farm.state, farm.district, days]);
+  }, [farm.crop, farm.state, farm.district, days, trendsCacheRef]);
 
   // Load real linear-regression forecast line & nearby markets for the selected farm
   useEffect(() => {
     let active = true;
 
     async function fetchMarketsAndForecast() {
+      const cacheKey = `mkt|${farm.crop}|${farm.state}|${farm.district}`.toLowerCase();
+      const cached = trendsCacheRef?.current?.get(cacheKey);
+      if (cached && Date.now() - cached.timestamp < 3 * 60 * 1000) {
+        setMarketsErrorKey("");
+        setMarkets(cached.markets);
+        setForecastPoints(cached.forecastPoints);
+        const top = cached.markets.find((m) => m.bestPrice) || cached.markets[0];
+        if (top) setSelectedMarketName(top.market);
+        setIsLoadingMarkets(false);
+        return;
+      }
+
       setIsLoadingMarkets(true);
       setMarketsErrorKey("");
       try {
@@ -123,22 +151,33 @@ export default function TrendsPage() {
         if (!active) return;
 
         const marketJson = await marketRes.json();
+        let nextMarkets = [];
+        let nextForecast = [];
+
         if (!marketRes.ok) {
           setMarketsErrorKey("errors.marketsLoadFailed");
           setMarkets([]);
         } else {
-          const list = Array.isArray(marketJson?.markets) ? marketJson.markets : [];
-          setMarkets(list);
-          const top = list.find((m) => m.bestPrice) || list[0];
+          nextMarkets = Array.isArray(marketJson?.markets) ? marketJson.markets : [];
+          setMarkets(nextMarkets);
+          const top = nextMarkets.find((m) => m.bestPrice) || nextMarkets[0];
           if (top) setSelectedMarketName(top.market);
         }
 
         if (sellingRes.ok) {
           const sellingJson = await sellingRes.json();
-          const next30 = Array.isArray(sellingJson?.forecast?.next30)
+          nextForecast = Array.isArray(sellingJson?.forecast?.next30)
             ? sellingJson.forecast.next30
             : [];
-          setForecastPoints(next30);
+          setForecastPoints(nextForecast);
+        }
+
+        if (marketRes.ok) {
+          trendsCacheRef?.current?.set(cacheKey, {
+            timestamp: Date.now(),
+            markets: nextMarkets,
+            forecastPoints: nextForecast,
+          });
         }
       } catch {
         if (active) {
@@ -154,7 +193,7 @@ export default function TrendsPage() {
     return () => {
       active = false;
     };
-  }, [farm.crop, farm.state, farm.district]);
+  }, [farm.crop, farm.state, farm.district, trendsCacheRef]);
 
   const handleDaysChange = (nextDays) => {
     setIsLoadingHistory(true);
