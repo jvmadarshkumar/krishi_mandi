@@ -8,10 +8,11 @@ import { ArrowLeft, LogOut, Menu, Sprout, User, X } from "lucide-react";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useTranslation } from "@/components/LanguageProvider";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/trends", "/insights", "/planner", "/admin"];
+const PROTECTED_PREFIXES = ["/dashboard", "/trends", "/insights", "/planner", "/profile", "/admin"];
 
 const NAV_LINKS = [
   { href: "/overview", key: "navbar.liveMandis", prefetch: true },
+  { href: "/mandis", key: "navbar.mandiMap", prefetch: true },
   { href: "/dashboard", key: "navbar.dashboard", prefetch: false },
   { href: "/trends", key: "navbar.trends", prefetch: false },
   { href: "/insights", key: "navbar.insights", prefetch: false },
@@ -224,10 +225,15 @@ export function Navbar() {
 
           {user ? (
             <div className="flex items-center gap-gutter-sm">
-              <span className="hidden sm:inline-flex items-center gap-gutter-xs pl-2 pr-3.5 py-1.5 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant font-label text-label-lg">
+              <Link
+                href="/profile"
+                prefetch={false}
+                className="hidden sm:inline-flex items-center gap-gutter-xs pl-2 pr-3.5 py-1.5 rounded-full bg-forest-surface-glass text-on-forest-green border border-dark-outline-variant hover:border-harvest-gold transition-colors font-label text-label-lg"
+                title={t("navbar.profile")}
+              >
                 <UserAvatar key={user.avatar || "initials"} name={user.name} avatar={user.avatar} />
                 <span className="max-w-28 xl:max-w-36 truncate">{user.name}</span>
-              </span>
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -287,14 +293,22 @@ export function Navbar() {
               aria-label={t("navbar.mobileAria")}
             >
               {user && (
-                <div className="px-gutter-md py-2 rounded-lg bg-forest-surface-glass/60 text-harvest-gold font-label text-label-sm flex items-center gap-gutter-xs">
-                  <UserAvatar
-                    key={user.avatar || "initials-mobile"}
-                    name={user.name}
-                    avatar={user.avatar}
-                  />
-                  <span>{t("navbar.signedInAs", { name: user.name })}</span>
-                </div>
+                <Link
+                  href="/profile"
+                  prefetch={false}
+                  onClick={() => setMobileOpen(false)}
+                  className="px-gutter-md py-2 rounded-lg bg-forest-surface-glass/60 text-harvest-gold font-label text-label-sm flex items-center justify-between gap-gutter-xs"
+                >
+                  <span className="flex items-center gap-gutter-xs">
+                    <UserAvatar
+                      key={user.avatar || "initials-mobile"}
+                      name={user.name}
+                      avatar={user.avatar}
+                    />
+                    <span>{t("navbar.signedInAs", { name: user.name })}</span>
+                  </span>
+                  <span className="underline">{t("navbar.profile")}</span>
+                </Link>
               )}
               {visibleNavLinks.map((link) => {
                 const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);

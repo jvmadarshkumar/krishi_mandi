@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
+import Advisory from "@/models/Advisory";
 import LoginLog from "@/models/LoginLog";
 import Message from "@/models/Message";
 import Plan from "@/models/Plan";
+import PriceAlert from "@/models/PriceAlert";
 import Search from "@/models/Search";
 import User from "@/models/User";
 
@@ -46,8 +48,12 @@ export async function GET() {
       totalPlans,
       newMessagesCount,
       totalMessagesCount,
+      activeAlertsCount,
+      activeAdvisoriesCount,
       signupsRaw,
       loginsRaw,
+      topCropsRaw,
+      topStatesRaw,
     ] = await Promise.all([
       User.countDocuments({}),
       User.countDocuments({ emailVerified: true }),
@@ -59,6 +65,8 @@ export async function GET() {
       Plan.countDocuments({}),
       Message.countDocuments({ status: "new" }),
       Message.countDocuments({}),
+      PriceAlert.countDocuments({ isActive: true }),
+      Advisory.countDocuments({ active: true }),
       User.aggregate([
         { $match: { createdAt: { $gte: days14Start } } },
         {
@@ -76,6 +84,16 @@ export async function GET() {
             count: { $sum: 1 },
           },
         },
+      ]),
+      Search.aggregate([
+        { $group: { _id: "$crop", count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+        { $limit: 5 },
+      ]),
+      Search.aggregate([
+        { $group: { _id: "$state", count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+        { $limit: 5 },
       ]),
     ]);
 
@@ -108,9 +126,13 @@ export async function GET() {
           totalPlans,
           newMessagesCount,
           totalMessagesCount,
+          activeAlertsCount,
+          activeAdvisoriesCount,
         },
         signupsPerDay,
         loginsPerDay,
+        topCrops: topCropsRaw.map((item) => ({ name: item._id, count: item.count })),
+        topStates: topStatesRaw.map((item) => ({ name: item._id, count: item.count })),
       },
       { status: 200 }
     );

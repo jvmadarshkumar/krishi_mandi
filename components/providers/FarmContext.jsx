@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useContext, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import cropsCatalog from "@/data/crops.json";
+import locations from "@/data/locations.json";
 
 export const CROP_OPTIONS = cropsCatalog.map((item) => ({
   value: item.crop,
@@ -43,11 +44,57 @@ const FarmContext = createContext(null);
 
 export function FarmProvider({ children }) {
   const [farm, setFarm] = useState(DEFAULT_FARM);
-  // Tracks whether the farmer has actively saved/selected farm details on Dashboard
+  // Tracks whether the farmer has actively saved/selected farm details
   const [hasSavedFarm, setHasSavedFarm] = useState(false);
+  const [watchlist, setWatchlist] = useState([]);
+  const [profileUser, setProfileUser] = useState(null);
   // In-memory client caches keep tab switching across /insights and /planner instant (0ms)
   const insightsCacheRef = useRef(new Map());
   const plannerCacheRef = useRef(new Map());
+
+  const refreshProfile = useCallback(async () => {
+    try {
+      const res = await fetch("/api/profile", { cache: "no-store" });
+      if (!res.ok) {
+        setProfileUser(null);
+        setWatchlist([]);
+        return;
+      }
+      const json = await res.json();
+      const user = json?.user || null;
+      setProfileUser(user);
+      setWatchlist(Array.isArray(user?.watchlist) ? user.watchlist : []);
+
+      const fp = user?.farmProfile;
+      if (fp?.state && locations[fp.state]) {
+        const validDistrict = locations[fp.state].includes(fp.district)
+          ? fp.district
+          : locations[fp.state][0];
+        setFarm((prev) => ({
+          state: fp.state,
+          district: validDistrict,
+          crop: fp.crop || prev.crop,
+          soilType: fp.soilType || prev.soilType,
+          season: fp.season || prev.season,
+          landAcres: fp.landAcres || prev.landAcres,
+        }));
+        setHasSavedFarm(true);
+      }
+    } catch {
+      // Non-blocking profile sync
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      refreshProfile();
+    }, 0);
+    window.addEventListener("krishi-auth-changed", refreshProfile);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("krishi-auth-changed", refreshProfile);
+    };
+  }, [refreshProfile]);
 
   return (
     <FarmContext.Provider
@@ -56,6 +103,10 @@ export function FarmProvider({ children }) {
         setFarm,
         hasSavedFarm,
         setHasSavedFarm,
+        watchlist,
+        setWatchlist,
+        profileUser,
+        refreshProfile,
         insightsCacheRef,
         plannerCacheRef,
       }}

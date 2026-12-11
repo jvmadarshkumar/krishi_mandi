@@ -12,6 +12,7 @@ import {
   Eye,
   Inbox,
   Loader2,
+  Megaphone,
   RefreshCw,
   Search as SearchIcon,
   ShieldCheck,
@@ -33,6 +34,7 @@ import {
   AdminSignupsLineChart,
 } from "@/components/admin/AdminCharts";
 import { AdminMessagesTab } from "@/components/admin/AdminMessagesTab";
+import { AdminAdvisoriesTab } from "@/components/admin/AdminAdvisoriesTab";
 import { useTranslation } from "@/components/LanguageProvider";
 
 function methodBadgeVariant(method) {
@@ -514,6 +516,7 @@ export default function AdminPage() {
               { id: "farmers", labelKey: "admin.tabFarmers", icon: Users },
               { id: "logins", labelKey: "admin.tabLogins", icon: ShieldCheck },
               { id: "messages", labelKey: "admin.tabMessages", icon: Inbox, badgeCount: newMessagesCount },
+              { id: "advisories", labelKey: "admin.tabAdvisories", icon: Megaphone },
             ].map((tab) => {
               const Icon = tab.icon;
               const isSelected = activeTab === tab.id;
@@ -776,6 +779,59 @@ export default function AdminPage() {
                     </div>
                   )}
                 </Card>
+
+                {/* Top Searched Crops & States Analytics */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+                  <Card variant="elevated" className="gap-gutter-sm">
+                    <h2 className="font-headline text-headline-md text-forest-green">
+                      {t("admin.topCropsTitle")}
+                    </h2>
+                    {Array.isArray(statsData?.topCrops) && statsData.topCrops.length > 0 ? (
+                      <div className="flex flex-col gap-2">
+                        {statsData.topCrops.map((item) => (
+                          <div
+                            key={item.name}
+                            className="flex items-center justify-between rounded-xl bg-light-surface-container-low px-3 py-2"
+                          >
+                            <span className="font-title text-title-md text-forest-green">
+                              {tCrop(item.name)}
+                            </span>
+                            <Badge variant="primaryContainer">{item.count}</Badge>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="font-body text-body-md text-light-on-surface-variant">
+                        {t("admin.noSearchAnalytics")}
+                      </p>
+                    )}
+                  </Card>
+
+                  <Card variant="elevated" className="gap-gutter-sm">
+                    <h2 className="font-headline text-headline-md text-forest-green">
+                      {t("admin.topStatesTitle")}
+                    </h2>
+                    {Array.isArray(statsData?.topStates) && statsData.topStates.length > 0 ? (
+                      <div className="flex flex-col gap-2">
+                        {statsData.topStates.map((item) => (
+                          <div
+                            key={item.name}
+                            className="flex items-center justify-between rounded-xl bg-light-surface-container-low px-3 py-2"
+                          >
+                            <span className="font-title text-title-md text-forest-green">
+                              {tState(item.name)}
+                            </span>
+                            <Badge variant="harvest">{item.count}</Badge>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="font-body text-body-md text-light-on-surface-variant">
+                        {t("admin.noSearchAnalytics")}
+                      </p>
+                    )}
+                  </Card>
+                </div>
               </>
             )}
           </div>
@@ -1433,6 +1489,14 @@ export default function AdminPage() {
             showToast={showToast}
             onNewCountChange={handleNewMessagesCountChange}
             refreshSignal={messagesRefreshSignal}
+            onSessionExpired={handleSessionExpired}
+          />
+        )}
+
+        {/* TAB 5: ADVISORIES */}
+        {activeTab === "advisories" && (
+          <AdminAdvisoriesTab
+            showToast={showToast}
             onSessionExpired={handleSessionExpired}
           />
         )}

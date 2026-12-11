@@ -4,9 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
+  Bell,
+  Bookmark,
   ChevronRight,
+  Compass,
   History,
   Loader2,
+  Megaphone,
+  Navigation,
   Sparkles,
   Sprout,
   Store,
@@ -21,6 +26,7 @@ import { SelectField } from "@/components/ui/select";
 import { SurfaceReveal } from "@/components/ui/motion-primitives";
 import { DataSourceBadge } from "@/components/cards/DataSourceBadge";
 import { PriceCard } from "@/components/cards/PriceCard";
+import { VoiceSearchButton } from "@/components/ui/VoiceControls";
 import {
   CROP_OPTIONS,
   getCropEmoji,
@@ -39,7 +45,7 @@ function formatDelta(value) {
 }
 
 export default function DashboardPage() {
-  const { farm, setFarm, hasSavedFarm, setHasSavedFarm } = useFarm();
+  const { farm, setFarm, hasSavedFarm, setHasSavedFarm, watchlist, setWatchlist } = useFarm();
   const { t, tCrop, tSeason, tSoil, tState, formatDate } = useTranslation();
 
   // Form inputs (initialized from shared FarmContext with English internal IDs)
@@ -61,11 +67,14 @@ export default function DashboardPage() {
   const [priceErrorKey, setPriceErrorKey] = useState("");
   const priceReqIdRef = useRef(0);
 
-  // Recent searches & live weather states
+  // Recent searches, live weather, advisories & transport cost states
   const [recentSearches, setRecentSearches] = useState([]);
   const [isLoadingSearches, setIsLoadingSearches] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [weather, setWeather] = useState(null);
+  const [advisories, setAdvisories] = useState([]);
+  const [transportPerKm, setTransportPerKm] = useState("1.5");
+  const [dashNotice, setDashNotice] = useState("");
 
   const districtOptions = locations[formState] || [];
   const stateSelectOptions = STATE_OPTIONS.map((s) => ({ value: s, label: tState(s) }));
@@ -214,6 +223,28 @@ export default function DashboardPage() {
     };
   }, [farm.state, farm.district]);
 
+  // Fetch active admin advisories for the selected state
+  useEffect(() => {
+    let active = true;
+    async function fetchAdvisories() {
+      try {
+        const res = await fetch(
+          `/api/advisories?state=${encodeURIComponent(farm.state || "")}`,
+          { cache: "no-store" }
+        );
+        if (!active || !res.ok) return;
+        const json = await res.json();
+        if (active) setAdvisories(Array.isArray(json?.advisories) ? json.advisories : []);
+      } catch {
+        if (active) setAdvisories([]);
+      }
+    }
+    fetchAdvisories();
+    return () => {
+      active = false;
+    };
+  }, [farm.state]);
+
   // Fetch current prices and nearby markets whenever active farm selection changes
   useEffect(() => {
     let active = true;
@@ -277,6 +308,12 @@ export default function DashboardPage() {
           setRecentSearches(Array.isArray(data?.searches) ? data.searches : []);
         }
       }
+
+      fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ farmProfile: nextFarm }),
+      }).catch(() => {});
     } catch {
       // Keep price lookup running even if saving search fails temporarily
     } finally {
@@ -317,9 +354,66 @@ export default function DashboardPage() {
     }
   };
 
+  const isPinned = watchlist.some(
+    (w) =>
+      w.crop.toLowerCase() === farm.crop.toLowerCase() &&
+      w.state.toLowerCase() === farm.state.toLowerCase() &&
+      w.district.toLowerCase() === farm.district.toLowerCase()
+  );
+
+  const handleTogglePinWatchlist = async () => {
+    const next = isPinned
+      ? watchlist.filter(
+          (w) =>
+            !(
+              w.crop.toLowerCase() === farm.crop.toLowerCase() &&
+              w.state.toLowerCase() === farm.state.toLowerCase() &&
+              w.district.toLowerCase() === farm.district.toLowerCase()
+            )
+        )
+      : [{ crop: farm.crop, state: farm.state, district: farm.district }, ...watchlist].slice(0, 8);
+
+    const res = await fetch("/api/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ watchlist: next }),
+    });
+    if (res.ok) {
+      setWatchlist(next);
+      setDashNotice(isPinned ? t("dashboard.unpinnedWatchlist") : t("dashboard.pinnedWatchlist"));
+      setTimeout(() => setDashNotice(""), 3000);
+    }
+  };
+
+  const handleQuickCreateAlert = async () => {
+    const baseModal = Number(currentData?.modalPrice || 2500);
+    const targetPrice = Math.round(baseModal * 1.05);
+    const res = await fetch("/api/alerts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        crop: farm.crop,
+        state: farm.state,
+        district: farm.district,
+        condition: "above",
+        targetPrice,
+      }),
+    });
+    if (res.ok) {
+      setDashNotice(
+        t("dashboard.quickAlertCreated", {
+          crop: tCrop(farm.crop),
+          price: targetPrice.toLocaleString("en-IN"),
+        })
+      );
+      setTimeout(() => setDashNotice(""), 4000);
+    }
+  };
+
   const displayFarmerName = farmerName || t("dashboard.defaultFarmerName");
   const localizedFarmCrop = tCrop(farm.crop);
   const localizedFarmState = tState(farm.state);
+  const perKmRate = Math.max(0, Number(transportPerKm) || 0);
 
   return (
     <div className="flex flex-col">
@@ -362,6 +456,30 @@ export default function DashboardPage() {
         </div>
       </section>
 
+      {/* Admin Advisories Banner Strip */}
+      {advisories.length > 0 && (
+        <section className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin pt-gutter-lg flex flex-col gap-2">
+          {advisories.map((adv) => (
+            <div
+              key={adv.id}
+              className={`rounded-2xl px-gutter-md py-3 border flex items-start gap-3 ${
+                adv.severity === "urgent"
+                  ? "bg-light-error-container/50 border-light-error/40 text-light-on-error-container"
+                  : adv.severity === "warning"
+                    ? "bg-harvest-gold/20 border-harvest-gold text-forest-green"
+                    : "bg-light-primary-container/60 border-forest-green/25 text-forest-green"
+              }`}
+            >
+              <Megaphone className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="font-title text-title-md">{adv.title}</p>
+                <p className="font-body text-body-md">{adv.message}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
       {/* Main Bento Workspace */}
       <section className="max-w-7xl mx-auto w-full px-gutter-md md:px-page-margin py-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
         {/* Left Panel: Farm Details Form */}
@@ -376,9 +494,20 @@ export default function DashboardPage() {
                   {t("dashboard.formSubtitle")}
                 </p>
               </div>
-              <span className="w-10 h-10 rounded-xl bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
-                <Sprout className="w-5 h-5" aria-hidden="true" />
-              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <VoiceSearchButton
+                  onResult={({ crop, state }) => {
+                    if (state && locations[state]) {
+                      setFormState(state);
+                      setFormDistrict(locations[state][0] || "");
+                    }
+                    if (crop) setFormCrop(crop);
+                  }}
+                />
+                <span className="w-10 h-10 rounded-xl bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                  <Sprout className="w-5 h-5" aria-hidden="true" />
+                </span>
+              </div>
             </header>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
@@ -481,13 +610,48 @@ export default function DashboardPage() {
                 </Badge>
               )}
             </div>
-            <Link
-              href="/trends"
-              className="font-label text-label-lg text-light-secondary hover:underline"
-            >
-              {t("dashboard.viewTrendsLink")}
-            </Link>
+            <div className="flex flex-wrap items-center gap-gutter-sm">
+              <button
+                type="button"
+                onClick={handleTogglePinWatchlist}
+                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full border font-label text-label-sm transition-colors ${
+                  isPinned
+                    ? "bg-forest-green text-harvest-gold border-forest-green"
+                    : "bg-pure-white text-forest-green border-light-outline-variant hover:border-forest-green"
+                }`}
+              >
+                <Bookmark className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{isPinned ? t("dashboard.pinnedBtn") : t("dashboard.pinBtn")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleQuickCreateAlert}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border bg-pure-white text-forest-green border-light-outline-variant hover:border-forest-green font-label text-label-sm transition-colors"
+              >
+                <Bell className="w-3.5 h-3.5 text-harvest-gold" aria-hidden="true" />
+                <span>{t("dashboard.setAlertBtn")}</span>
+              </button>
+              <Link
+                href={`/mandis?query=${encodeURIComponent(farm.district)}&crop=${encodeURIComponent(farm.crop)}`}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border bg-pure-white text-forest-green border-light-outline-variant hover:border-forest-green font-label text-label-sm transition-colors"
+              >
+                <Compass className="w-3.5 h-3.5 text-forest-green" aria-hidden="true" />
+                <span>{t("dashboard.findMapBtn")}</span>
+              </Link>
+              <Link
+                href="/trends"
+                className="font-label text-label-lg text-light-secondary hover:underline"
+              >
+                {t("dashboard.viewTrendsLink")}
+              </Link>
+            </div>
           </div>
+
+          {dashNotice && (
+            <div className="rounded-xl bg-light-primary-container/60 border border-forest-green/25 px-4 py-2 font-label text-label-sm text-forest-green">
+              {dashNotice}
+            </div>
+          )}
 
           {/* Row 1: Min / Modal / Max Price Cards */}
           {isLoadingPrices ? (
@@ -548,7 +712,7 @@ export default function DashboardPage() {
           {/* Row 2: Today's Top Markets Mini List + Recent Searches */}
           <SurfaceReveal delay={0.08} className="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-stretch">
             <Card variant="elevated" className="md:col-span-7 justify-between">
-              <header className="flex items-center justify-between gap-gutter-sm">
+              <header className="flex flex-wrap items-center justify-between gap-gutter-sm">
                 <div className="min-w-0">
                   <span className="font-label text-label-sm text-light-secondary uppercase">
                     {t("dashboard.liveBidsInState", { state: localizedFarmState })}
@@ -557,7 +721,24 @@ export default function DashboardPage() {
                     {t("dashboard.todaysTopMarkets")}
                   </h3>
                 </div>
-                <Store className="w-5 h-5 text-forest-green shrink-0" aria-hidden="true" />
+                <div className="flex items-center gap-2 shrink-0">
+                  <label
+                    htmlFor="dash-transport-rate"
+                    className="font-label text-label-sm text-light-on-surface-variant"
+                  >
+                    {t("dashboard.transportRateShort")}
+                  </label>
+                  <input
+                    id="dash-transport-rate"
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    value={transportPerKm}
+                    onChange={(e) => setTransportPerKm(e.target.value)}
+                    className="w-16 rounded-lg border border-light-outline-variant bg-pure-white px-2 py-1 font-mono text-label-sm text-forest-green tabular-nums"
+                  />
+                  <Store className="w-5 h-5 text-forest-green shrink-0" aria-hidden="true" />
+                </div>
               </header>
 
               {isLoadingPrices ? (
@@ -577,39 +758,54 @@ export default function DashboardPage() {
                 </div>
               ) : (
                 <div className="flex flex-col gap-gutter-sm">
-                  {markets.map((market) => (
-                    <div
-                      key={market.market}
-                      className="flex flex-wrap items-center justify-between gap-gutter-sm p-gutter-md rounded-xl bg-light-surface-container-low"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-gutter-xs flex-wrap">
-                          <p className="font-title text-title-md text-forest-green break-words">
-                            {market.market}
+                  {markets.map((market) => {
+                    const distKm = Number(market.distanceKm || 0);
+                    const estTransport = Math.round(distKm * perKmRate);
+                    const netPrice = Math.max(0, Number(market.modalPrice || 0) - estTransport);
+                    return (
+                      <div
+                        key={market.market}
+                        className="flex flex-wrap items-center justify-between gap-gutter-sm p-gutter-md rounded-xl bg-light-surface-container-low"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-gutter-xs flex-wrap">
+                            <p className="font-title text-title-md text-forest-green break-words">
+                              {market.market}
+                            </p>
+                            {market.bestPrice && (
+                              <Badge variant="harvest" className="px-2 py-0.5">
+                                {t("dashboard.bestPrice")}
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="font-label text-label-sm text-light-on-surface-variant">
+                            {market.district}, {tState(market.state)}
+                            {distKm > 0 ? ` • ${t("common.kmAway", { km: distKm })}` : ""}
                           </p>
-                          {market.bestPrice && (
-                            <Badge variant="harvest" className="px-2 py-0.5">
-                              {t("dashboard.bestPrice")}
-                            </Badge>
-                          )}
+                          <Link
+                            href={`/mandis?query=${encodeURIComponent(farm.district)}&crop=${encodeURIComponent(
+                              farm.crop
+                            )}&market=${encodeURIComponent(market.market)}`}
+                            className="inline-flex items-center gap-1 mt-1 font-label text-label-sm text-light-secondary hover:underline"
+                          >
+                            <Navigation className="w-3 h-3" aria-hidden="true" />
+                            <span>{t("dashboard.routeOnMap")}</span>
+                          </Link>
                         </div>
-                        <p className="font-label text-label-sm text-light-on-surface-variant">
-                          {market.district}, {tState(market.state)}
-                        </p>
+                        <div className="text-right shrink-0 ml-auto">
+                          <p className="font-mono text-mono-md text-forest-green tabular-nums">
+                            ₹{Number(market.modalPrice).toLocaleString("en-IN")}
+                            {t("common.perQtl")}
+                          </p>
+                          <p className="font-mono text-label-sm text-light-secondary tabular-nums">
+                            {t("dashboard.netAfterTransport", {
+                              net: netPrice.toLocaleString("en-IN"),
+                            })}
+                          </p>
+                        </div>
                       </div>
-                      <div className="text-right shrink-0 ml-auto">
-                        <p className="font-mono text-mono-md text-forest-green tabular-nums">
-                          ₹{Number(market.modalPrice).toLocaleString("en-IN")}
-                          {t("common.perQtl")}
-                        </p>
-                        <span className="font-label text-label-sm text-light-secondary">
-                          {market.sameDistrict
-                            ? t("dashboard.sameDistrict")
-                            : t("dashboard.stateMandi")}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </Card>

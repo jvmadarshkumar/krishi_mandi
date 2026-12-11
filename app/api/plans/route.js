@@ -246,3 +246,36 @@ export async function POST(request) {
     );
   }
 }
+
+/**
+ * DELETE /api/plans?id=...
+ * Protected route: deletes one saved Profit Planner run owned by the logged-in farmer.
+ */
+export async function DELETE(request) {
+  const authUser = await getAuthenticatedUser();
+  if (!authUser) {
+    return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  }
+
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id")?.trim() || "";
+    if (!id) {
+      return NextResponse.json({ error: "Plan ID is required." }, { status: 400 });
+    }
+
+    await connectDB();
+    const deleted = await Plan.findOneAndDelete({ _id: id, userId: authUser.userId });
+    if (!deleted) {
+      return NextResponse.json({ error: "Plan not found." }, { status: 404 });
+    }
+
+    return NextResponse.json({ deleted: true, id }, { status: 200 });
+  } catch (error) {
+    console.error("Delete plan error:", error);
+    return NextResponse.json(
+      { error: "Unable to delete profit plan right now." },
+      { status: 500 }
+    );
+  }
+}

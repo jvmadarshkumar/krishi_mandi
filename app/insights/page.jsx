@@ -18,6 +18,7 @@ import { Card } from "@/components/ui/card";
 import { StaggerGrid, StaggerItem, SurfaceReveal } from "@/components/ui/motion-primitives";
 import { CropCard } from "@/components/cards/CropCard";
 import { AiSourceBadge, DataSourceBadge } from "@/components/cards/DataSourceBadge";
+import { SpeakButton } from "@/components/ui/VoiceControls";
 import { getCropEmoji, useFarm } from "@/components/providers/FarmContext";
 import { useTranslation } from "@/components/LanguageProvider";
 
@@ -361,6 +362,8 @@ export default function InsightsPage() {
                     <Printer className="w-4 h-4" aria-hidden="true" />
                     <span>{t("insights.saveReport")}</span>
                   </Button>
+
+                  <SpeakButton text={sellingData.explanation} dark />
 
                   <span className="font-mono text-label-sm text-dark-on-surface-variant tabular-nums">
                     {t("insights.trendMeta", {

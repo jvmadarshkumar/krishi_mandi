@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 
 const AUTH_COOKIE_NAME = "krishi_mandi_token";
-const PROTECTED_PREFIXES = ["/dashboard", "/trends", "/insights", "/planner"];
+const PROTECTED_PREFIXES = ["/dashboard", "/trends", "/insights", "/planner", "/profile"];
 // Public routes explicitly NOT protected by proxy (guests and signed-in users may access freely)
-const PUBLIC_ROUTES = ["/", "/overview", "/contact", "/api/contact", "/auth", "/verify-email", "/forgot-password"];
+const PUBLIC_ROUTES = ["/", "/overview", "/mandis", "/contact", "/api/contact", "/api/mandis", "/auth", "/verify-email", "/forgot-password"];
 
 /**
  * Verify a JWT string using `jose` and return `{ valid, role, userId }`
@@ -105,6 +105,7 @@ export const config = {
     "/trends/:path*",
     "/insights/:path*",
     "/planner/:path*",
+    "/profile/:path*",
     "/admin/:path*",
     "/api/admin/:path*",
   ],

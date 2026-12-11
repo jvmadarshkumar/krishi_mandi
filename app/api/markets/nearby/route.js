@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { getPrices } from "@/lib/prices";
+import { DISTRICT_COORDS, haversineKm, resolveMandiCoordinates } from "@/lib/mandi-geo";
 
 /**
  * GET /api/markets/nearby?crop&state&district
@@ -53,17 +54,32 @@ export async function GET(request) {
     }
 
     const districtLower = district.toLowerCase();
-    const list = Array.from(latestByMarket.values()).map((rec) => ({
-      market: rec.market,
-      district: rec.district,
-      state: rec.state,
-      date: rec.date,
-      minPrice: rec.minPrice,
-      maxPrice: rec.maxPrice,
-      modalPrice: rec.modalPrice,
-      sameDistrict: Boolean(districtLower && rec.district.toLowerCase() === districtLower),
-      bestPrice: false,
-    }));
+    const originCoords =
+      (districtLower && DISTRICT_COORDS[districtLower]) ||
+      resolveMandiCoordinates({ district, state });
+
+    const list = Array.from(latestByMarket.values()).map((rec) => {
+      const coords = resolveMandiCoordinates({
+        market: rec.market,
+        district: rec.district,
+        state: rec.state,
+      });
+      const distanceKm = haversineKm(originCoords.lat, originCoords.lng, coords.lat, coords.lng);
+      return {
+        market: rec.market,
+        district: rec.district,
+        state: rec.state,
+        date: rec.date,
+        minPrice: rec.minPrice,
+        maxPrice: rec.maxPrice,
+        modalPrice: rec.modalPrice,
+        lat: coords.lat,
+        lng: coords.lng,
+        distanceKm,
+        sameDistrict: Boolean(districtLower && rec.district.toLowerCase() === districtLower),
+        bestPrice: false,
+      };
+    });
 
     // Sort: same district first, then highest modalPrice descending
     list.sort((a, b) => {

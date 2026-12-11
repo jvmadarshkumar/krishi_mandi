@@ -55,6 +55,24 @@ const UserSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
+  farmProfile: {
+    state: { type: String, default: "" },
+    district: { type: String, default: "" },
+    crop: { type: String, default: "" },
+    soilType: { type: String, default: "" },
+    season: { type: String, default: "" },
+    landAcres: { type: String, default: "" },
+  },
+  watchlist: {
+    type: [
+      {
+        crop: { type: String, required: true, trim: true },
+        state: { type: String, required: true, trim: true },
+        district: { type: String, required: true, trim: true },
+      },
+    ],
+    default: [],
+  },
   createdAt: {
     type: Date,
     default: Date.now,
