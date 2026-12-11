@@ -29,7 +29,7 @@ function formatSignedPercent(val) {
 
 export default function InsightsPage() {
   const router = useRouter();
-  const { farm, setFarm, hasSavedFarm, setHasSavedFarm, insightsCacheRef } = useFarm();
+  const { farm, setFarm, hasSavedFarm, setHasSavedFarm, profileLoaded, insightsCacheRef } = useFarm();
   const {
     lang,
     t,
@@ -60,6 +60,7 @@ export default function InsightsPage() {
     const cacheKey = `${targetFarm.state}|${targetFarm.district}|${targetFarm.crop}|${targetFarm.soilType}|${targetFarm.season}|${targetFarm.landAcres}|${targetLang}`.toLowerCase();
 
     setErrorKey("");
+    setNeedsFarmSetup(false);
 
     if (!bypassCache && insightsCacheRef?.current) {
       const cached = insightsCacheRef.current.get(cacheKey);
@@ -176,6 +177,7 @@ export default function InsightsPage() {
 
   // Resolve farm details from FarmContext or MongoDB saved searches on mount & language switches
   useEffect(() => {
+    if (!profileLoaded) return;
     let active = true;
 
     async function resolveAndFetch() {
@@ -197,39 +199,37 @@ export default function InsightsPage() {
         if (res.ok) {
           const data = await res.json();
           const latest = Array.isArray(data?.searches) ? data.searches[0] : null;
-          if (latest) {
+          if (latest && latest.state) {
             const restoredFarm = {
               state: latest.state,
-              district: latest.district,
-              crop: latest.crop,
-              soilType: latest.soilType,
-              season: latest.season,
-              landAcres: String(latest.landAcres),
+              district: latest.district || farm.district,
+              crop: latest.crop || farm.crop,
+              soilType: latest.soilType || farm.soilType,
+              season: latest.season || farm.season,
+              landAcres: String(latest.landAcres || farm.landAcres || "1"),
             };
             setFarm(restoredFarm);
             setHasSavedFarm(true);
             return;
           }
         }
-
-        // No saved farm details exist yet
-        setNeedsFarmSetup(true);
-        setIsLoadingCrops(false);
-        setIsLoadingSelling(false);
       } catch {
-        if (active) {
-          setNeedsFarmSetup(true);
-          setIsLoadingCrops(false);
-          setIsLoadingSelling(false);
-        }
+        // Fall through and load insights with active default farm
+      }
+
+      if (active) {
+        await loadInsights(farm, lang);
       }
     }
 
-    resolveAndFetch();
+    const timer = setTimeout(() => {
+      resolveAndFetch();
+    }, 0);
     return () => {
       active = false;
+      clearTimeout(timer);
     };
-  }, [hasSavedFarm, farm, lang, setFarm, setHasSavedFarm, loadInsights, router]);
+  }, [profileLoaded, hasSavedFarm, farm, lang, setFarm, setHasSavedFarm, loadInsights, router]);
 
   // Export the complete Insights page report (selling advice, heatmap, crops, reasoning) as PDF
   const handleSavePdf = () => {

@@ -30,7 +30,10 @@ const SOURCE_CONFIG = {
  */
 export function DataSourceBadge({ source = "sample", dark = false, className = "" }) {
   const { t } = useTranslation();
-  const cfg = SOURCE_CONFIG[source] || SOURCE_CONFIG.sample;
+  if (!source || source === "sample") {
+    return null;
+  }
+  const cfg = SOURCE_CONFIG[source] || SOURCE_CONFIG.cached;
   const variant = dark ? cfg.darkVariant : cfg.lightVariant;
 
   return (

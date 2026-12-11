@@ -46,6 +46,7 @@ export function FarmProvider({ children }) {
   const [farm, setFarm] = useState(DEFAULT_FARM);
   // Tracks whether the farmer has actively saved/selected farm details
   const [hasSavedFarm, setHasSavedFarm] = useState(false);
+  const [profileLoaded, setProfileLoaded] = useState(false);
   const [watchlist, setWatchlist] = useState([]);
   const [profileUser, setProfileUser] = useState(null);
   // In-memory client caches keep tab switching across /insights and /planner instant (0ms)
@@ -82,6 +83,8 @@ export function FarmProvider({ children }) {
       }
     } catch {
       // Non-blocking profile sync
+    } finally {
+      setProfileLoaded(true);
     }
   }, []);
 
@@ -103,6 +106,7 @@ export function FarmProvider({ children }) {
         setFarm,
         hasSavedFarm,
         setHasSavedFarm,
+        profileLoaded,
         watchlist,
         setWatchlist,
         profileUser,
